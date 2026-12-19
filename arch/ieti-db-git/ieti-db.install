@@ -1,0 +1,19 @@
+post_install() {
+  cat <<'EOF'
+Ieti-db se ha instalado con el modo docente bloqueado por defecto.
+Para habilitarlo, desde la cuenta Linux del profesor ejecuta: sudo ieti-db-teacher-setup
+El configurador restringe el verificador al grupo ieti-db-teacher y deja esa cuenta como único miembro.
+Después hay que cerrar la sesión de escritorio y volver a entrar para activar el grupo.
+Si se deja la contraseña vacía, el acceso docente permanece desactivado.
+El instalador pacman no solicita datos.
+EOF
+}
+
+post_upgrade() {
+  cat <<'EOF'
+Ieti-db conserva su configuración del modo docente.
+Vuelve a ejecutar sudo ieti-db-teacher-setup desde la cuenta del profesor para aplicar
+los permisos restringidos al grupo y después cierra y vuelve a iniciar la sesión.
+Para cambiar o desactivar la contraseña, vuelve a ejecutar el mismo configurador.
+EOF
+}

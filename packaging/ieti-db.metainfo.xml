@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.ietidb.app</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Ieti-db</name>
+  <summary>Modern SQLite database manager for the desktop</summary>
+  <summary xml:lang="es">Gestor moderno de bases de datos SQLite para escritorio</summary>
+  <description>
+    <p>Ieti-db is a native desktop application to create, explore and edit SQLite databases. It includes a visual table designer, an inline-editable data grid, an SQL editor with results, index management and online backups.</p>
+    <p xml:lang="es">Ieti-db es una aplicación nativa de escritorio para crear, explorar y editar bases de datos SQLite. Incluye un diseñador visual de tablas, una rejilla de datos editable, un editor SQL con resultados, gestión de índices y copias de seguridad en caliente.</p>
+  </description>
+  <launchable type="desktop-id">ieti-db.desktop</launchable>
+  <url type="homepage">https://github.com/raracil1/ieti-db</url>
+  <developer id="org.ietidb">
+    <name>Rafael Aracil</name>
+  </developer>
+  <provides>
+    <binary>ieti-db</binary>
+  </provides>
+  <categories>
+    <category>Office</category>
+    <category>Database</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-19">
+      <description>
+        <p>First release: table designer, data grid, SQL editor, indexes, CSV export and backups.</p>
+      </description>
+    </release>
+  </releases>
+</component>

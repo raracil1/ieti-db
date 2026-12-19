@@ -1,0 +1,15 @@
+# Build outputs and generated packages
+dist/
+pkg/
+*.pkg.tar.*
+*.tar.gz
+*.tar.gz.sha256
+
+# Rust and JavaScript build outputs
+**/target/
+**/node_modules/
+app/src-tauri/gen/
+
+# Local noise
+*.log
+.DS_Store

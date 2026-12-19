@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Ieti-db
+GenericName=SQLite Database Manager
+GenericName[es]=Gestor de bases de datos SQLite
+Comment=Design tables, edit data and run queries on SQLite databases
+Comment[es]=Diseña tablas, edita datos y ejecuta consultas sobre bases de datos SQLite
+Exec=ieti-db %F
+Icon=ieti-db
+Terminal=false
+Categories=Office;Database;
+Keywords=sqlite;database;db;table;query;formulario;informe;
+StartupWMClass=ieti-db
+MimeType=application/vnd.sqlite3;application/x-sqlite3;

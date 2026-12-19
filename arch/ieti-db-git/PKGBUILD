@@ -1,0 +1,81 @@
+# Maintainer: Rafael Aracil <raracil1@xtec.cat>
+# Builds the latest development version straight from git.
+
+pkgname=ieti-db-git
+pkgver=r0.g0000000
+pkgrel=5
+pkgdesc='Gestor moderno de bases de datos SQLite (versión de desarrollo, git)'
+arch=('x86_64' 'aarch64')
+url="https://github.com/raracil1/ieti-db"
+license=('MIT')
+depends=(
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'hicolor-icon-theme'
+  'shadow'
+  'xdg-utils'
+  'webkit2gtk-4.1'
+)
+makedepends=('cargo' 'nodejs' 'npm' 'git')
+provides=("ieti-db")
+conflicts=("ieti-db")
+options=('!lto' '!debug')
+install=ieti-db.install
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/ieti-db"
+  git describe --long --tags --exclude='*-*' 2>/dev/null | sed 's/^v//; s/\([^-]*-g\)/r\1/; s/-/./g' ||
+    printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$srcdir/ieti-db/app"
+  export CARGO_HOME="$srcdir/cargo-home"
+  (cd src-tauri && cargo fetch --locked)
+  npm ci --ignore-scripts --no-audit --no-fund
+}
+
+build() {
+  cd "$srcdir/ieti-db/app"
+  export CARGO_HOME="$srcdir/cargo-home"
+  export CARGO_TARGET_DIR="$srcdir/cargo-target"
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src/ieti-db"
+
+  npm run build
+  (cd src-tauri && cargo build --release --locked --offline)
+}
+
+check() {
+  local bin="$srcdir/cargo-target/release/ieti-db"
+  ldd "$bin" | grep -q 'not found' && {
+    error 'Faltan bibliotecas compartidas en tiempo de enlace'
+    exit 1
+  }
+  return 0
+}
+
+package() {
+  cd "$srcdir/ieti-db"
+
+  install -Dm755 "$srcdir/cargo-target/release/ieti-db" "$pkgdir/usr/bin/ieti-db"
+  install -Dm755 "$srcdir/cargo-target/release/ieti-db-teacher-setup" "$pkgdir/usr/bin/ieti-db-teacher-setup"
+
+  install -Dm644 packaging/ieti-db.desktop \
+    "$pkgdir/usr/share/applications/ieti-db.desktop"
+  install -Dm644 packaging/ieti-db.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/ieti-db.metainfo.xml"
+  install -Dm644 packaging/ieti-db.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/ieti-db.svg"
+
+  local size
+  for size in 32 48 64 128 256 512; do
+    install -Dm644 "packaging/icons/${size}.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ieti-db.png"
+  done
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

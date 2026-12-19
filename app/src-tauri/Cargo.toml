@@ -1,0 +1,32 @@
+[package]
+name = "ieti-db"
+version = "0.1.0"
+description = "Gestor de bases de datos SQLite con formularios e informes"
+authors = ["Rafael Aracil"]
+edition = "2021"
+rust-version = "1.77.2"
+license = "MIT"
+repository = "https://github.com/raracil1/ieti-db"
+
+[lib]
+name = "ieti_db_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.40.2", features = ["bundled", "backup", "column_decltype"] }
+argon2 = "0.5.3"
+rand_core = { version = "0.6.4", features = ["getrandom"] }
+rpassword = "7.3.1"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+strip = true
