@@ -3,7 +3,7 @@
 
 pkgname=ieti-db
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc='Gestor moderno de bases de datos SQLite: diseñador de tablas, rejilla de datos y editor SQL'
 arch=('x86_64' 'aarch64')
 url="https://github.com/raracil1/ieti-db"
@@ -18,7 +18,7 @@ depends=(
   'xdg-utils'
   'webkit2gtk-4.1'
 )
-makedepends=('cargo' 'nodejs' 'npm')
+makedepends=('cargo' 'cargo-tauri' 'nodejs' 'npm')
 provides=("$pkgname")
 conflicts=("$pkgname-git")
 replaces=()
@@ -42,8 +42,7 @@ build() {
   export CARGO_TARGET_DIR="$srcdir/cargo-target"
   export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src/ieti-db"
 
-  npm run build
-  (cd src-tauri && cargo build --release --locked --offline)
+  cargo tauri build --no-bundle -- --locked --offline
 }
 
 check() {

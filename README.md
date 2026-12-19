@@ -101,23 +101,23 @@ docs/screenshots/    Capturas de la interfaz
 
 ## Requisitos para desarrollar
 
-En Arch: `sudo pacman -S --needed base-devel rust nodejs npm webkit2gtk-4.1 gtk3 xdg-utils`
+En Arch: `sudo pacman -S --needed base-devel cargo-tauri rust nodejs npm webkit2gtk-4.1 gtk3 xdg-utils`
 
 ```bash
 cd app
 npm ci
-npm run tauri dev      # modo desarrollo con recarga en caliente
 npm run build          # genera app/dist (solo frontend)
+cargo tauri dev        # modo desarrollo con recarga en caliente
 ```
 
 ## Compilar e instalar el paquete en Arch Linux
 
 ### Opción 1: desde el árbol de trabajo (inmediata)
 
-En un Arch Linux con `base-devel`:
+En un Arch Linux con `base-devel` y `cargo-tauri`:
 
 ```bash
-./scripts/build-arch-package.sh        # genera dist/pkg/ieti-db-0.1.0-5-x86_64.pkg.tar.zst
+./scripts/build-arch-package.sh        # genera dist/pkg/ieti-db-0.1.0-6-x86_64.pkg.tar.zst
 ./scripts/build-arch-package.sh -i     # además lo instala con makepkg -i (pacman -U)
 ```
 
@@ -139,7 +139,7 @@ La interfaz se comprueba con el mock de IPC y Chromium: `python3 scripts/ui-test
 Instalación manual del paquete generado:
 
 ```bash
-sudo pacman -U dist/pkg/ieti-db-0.1.0-5-x86_64.pkg.tar.zst
+sudo pacman -U dist/pkg/ieti-db-0.1.0-6-x86_64.pkg.tar.zst
 sudo ieti-db-teacher-setup  # opcional; contraseña vacía mantiene bloqueada la vista docente
 ieti-db                     # o desde el menú de aplicaciones
 sudo pacman -Rns ieti-db    # desinstalar por completo

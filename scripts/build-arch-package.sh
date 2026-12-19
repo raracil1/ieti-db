@@ -32,7 +32,7 @@ cp "$ROOT/ieti-db.install" "$BUILD/ieti-db.install"
 
 echo "==> Ejecutando makepkg"
 cd "$BUILD"
-makepkg -f --noconfirm "$@"
+makepkg -fs --noconfirm "$@"
 
 mkdir -p "$ROOT/dist/pkg"
 cp -v ./*.pkg.tar.zst "$ROOT/dist/pkg/"
