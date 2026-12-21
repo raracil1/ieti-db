@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, errorText } from "./api";
@@ -63,7 +64,7 @@ export default function App() {
   const openExisting = useCallback(async () => {
     try {
       const path = await open({
-        title: "Abrir base de datos SQLite",
+        title: t("Abrir base de datos SQLite"),
         multiple: false,
         directory: false,
         filters: DB_FILTERS,
@@ -84,7 +85,7 @@ export default function App() {
   const newDatabase = useCallback(async () => {
     try {
       const path = await save({
-        title: "Crear base de datos SQLite",
+        title: t("Crear base de datos SQLite"),
         defaultPath: "nueva_base.db",
         filters: [{ name: "SQLite", extensions: ["db", "sqlite", "sqlite3"] }],
       });
@@ -101,7 +102,7 @@ export default function App() {
   const sampleDatabase = useCallback(async () => {
     try {
       const path = await save({
-        title: "Crear base de datos de ejemplo",
+        title: t("Crear base de datos de ejemplo"),
         defaultPath: `ieti-ejemplo-${nowStamp()}.db`,
         filters: [{ name: "SQLite", extensions: ["db"] }],
       });
@@ -109,7 +110,7 @@ export default function App() {
       const info = await api.createSampleDatabase(path);
       setDb(info);
       setView(pickDefaultView(info));
-      notify("Base de datos de ejemplo creada", "success");
+      notify(t("Base de datos de ejemplo creada"), "success");
     } catch (e) {
       notify(errorText(e), "error");
     }
@@ -120,13 +121,13 @@ export default function App() {
     try {
       const base = db.fileName.replace(/\.(db|sqlite3?)$/i, "");
       const path = await save({
-        title: "Guardar copia de seguridad",
+        title: t("Guardar copia de seguridad"),
         defaultPath: `${base}-copia-${nowStamp()}.db`,
         filters: [{ name: "SQLite", extensions: ["db"] }],
       });
       if (!path) return;
       await api.backupDatabase(path);
-      notify("Copia de seguridad guardada", "success");
+      notify(t("Copia de seguridad guardada"), "success");
     } catch (e) {
       notify(errorText(e), "error");
     }
@@ -150,7 +151,7 @@ export default function App() {
     try {
       await api.startPractice("filter-students");
       setPracticeActive(true);
-      notify("Práctica aislada iniciada. La base abierta permanece intacta.", "success");
+      notify(t("Práctica aislada iniciada. La base abierta permanece intacta."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     }
@@ -160,7 +161,7 @@ export default function App() {
     try {
       await api.stopPractice();
       setPracticeActive(false);
-      notify("Práctica terminada; se ha descartado su base temporal.", "success");
+      notify(t("Práctica terminada; se ha descartado su base temporal."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     }
@@ -238,13 +239,13 @@ export default function App() {
                 className={`tab ${view.tab === "data" ? "tab-active" : ""}`}
                 onClick={() => setView({ kind: "table", name: table.name, tab: "data" })}
               >
-                Datos
+                {t("Datos")}
               </button>
               <button
                 className={`tab ${view.tab === "structure" ? "tab-active" : ""}`}
                 onClick={() => setView({ kind: "table", name: table.name, tab: "structure" })}
               >
-                Estructura
+                {t("Estructura")}
               </button>
             </div>
           )}
@@ -278,9 +279,9 @@ export default function App() {
   } else if (view.kind === "table") {
     content = (
       <div className="loading">
-        <p className="muted">El objeto «{view.name}» ya no existe.</p>
+        <p className="muted">{t("El objeto «")}{view.name}{t("» ya no existe.")}</p>
         <button className="btn" onClick={() => setView({ kind: "sql" })}>
-          Ir al editor SQL
+          {t("Ir al editor SQL")}
         </button>
       </div>
     );
@@ -309,11 +310,11 @@ export default function App() {
         />
         <main className="content">
           {db && (
-            <nav className="workspace-nav" aria-label="Áreas de trabajo">
-              <button className={`workspace-tab ${view.kind === "diagram" ? "active" : ""}`} onClick={() => setView({ kind: "diagram" })}>Diagrama</button>
-              <button className={`workspace-tab ${view.kind === "forms" ? "active" : ""}`} onClick={() => setView({ kind: "forms" })}>Formularios</button>
-              <button className={`workspace-tab ${view.kind === "reports" ? "active" : ""}`} onClick={() => setView({ kind: "reports" })}>Informes</button>
-              <button className={`workspace-tab ${view.kind === "learning" ? "active" : ""}`} onClick={() => setView({ kind: "learning" })}>Aprender</button>
+            <nav className="workspace-nav" aria-label={t("Áreas de trabajo")}>
+              <button className={`workspace-tab ${view.kind === "diagram" ? "active" : ""}`} onClick={() => setView({ kind: "diagram" })}>{t("Diagrama")}</button>
+              <button className={`workspace-tab ${view.kind === "forms" ? "active" : ""}`} onClick={() => setView({ kind: "forms" })}>{t("Formularios")}</button>
+              <button className={`workspace-tab ${view.kind === "reports" ? "active" : ""}`} onClick={() => setView({ kind: "reports" })}>{t("Informes")}</button>
+              <button className={`workspace-tab ${view.kind === "learning" ? "active" : ""}`} onClick={() => setView({ kind: "learning" })}>{t("Aprender")}</button>
             </nav>
           )}
           {content}
@@ -324,8 +325,8 @@ export default function App() {
           {db ? `${practiceActive ? "Práctica aislada en memoria activa · " : ""}${db.path}  ·  journal_mode=${db.journalMode}` : "Sin base de datos abierta"}
         </span>
         {db?.permissionsPrivate === false && (
-          <span className="status-warning" role="status" title="El archivo SQLite o uno de sus sidecars permite acceso a grupo/otros usuarios. Ajusta sus permisos si contiene datos del alumnado.">
-            Permisos de archivo amplios
+          <span className="status-warning" role="status" title={t("El archivo SQLite o uno de sus sidecars permite acceso a grupo/otros usuarios. Ajusta sus permisos si contiene datos del alumnado.")}>
+            {t("Permisos de archivo amplios")}
           </span>
         )}
         <span className="status-right">

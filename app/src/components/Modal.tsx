@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconClose } from "../icons";
@@ -29,7 +30,7 @@ export function Modal({ title, onClose, children, footer, wide }: ModalProps) {
       <div className={`modal ${wide ? "modal-wide" : ""}`} role="dialog" aria-modal="true">
         <header className="modal-header">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} title="Cerrar">
+          <button className="icon-btn" onClick={onClose} title={t("Cerrar")}>
             <IconClose />
           </button>
         </header>
@@ -65,7 +66,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button className="btn" onClick={onCancel}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button
             className={`btn ${danger ? "btn-danger" : "btn-primary"}`}
@@ -128,7 +129,7 @@ function PromptForm({
       footer={
         <>
           <button className="btn" onClick={onCancel}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button
             className="btn btn-primary"

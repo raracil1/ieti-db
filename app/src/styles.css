@@ -237,6 +237,33 @@ button {
   align-items: center;
   gap: 8px;
 }
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.language-picker-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.language-select {
+  min-width: 116px;
+  height: 32px;
+  padding: 0 8px;
+}
+@media (max-width: 900px) {
+  .topbar { gap: 8px; padding-right: 8px; padding-left: 10px; }
+  .topbar-actions { gap: 5px; }
+  .language-picker-label { display: none; }
+  .language-select { min-width: 98px; }
+  .topbar-actions > .btn { padding-right: 8px; padding-left: 8px; }
+}
+@media (max-width: 680px) {
+  .brand-sub { display: none; }
+  .language-select { min-width: 86px; width: 86px; padding: 0 5px; }
+  .topbar-actions > .btn { gap: 4px; padding-right: 6px; padding-left: 6px; font-size: 12px; }
+}
 
 /* ============ Buttons & inputs ============ */
 .btn {

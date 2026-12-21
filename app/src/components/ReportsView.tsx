@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errorText } from "../api";
 import { notify } from "../toast";
@@ -46,7 +47,7 @@ const OPERATORS: { value: FilterOperator; label: string }[] = [
   { value: "=", label: "es igual a" },
   { value: "contains", label: "contiene" },
   { value: ">", label: "es mayor que" },
-  { value: "<", label: "es menor que" },
+  { value: "<", label: "menor que" },
 ];
 
 function makeId(): string {
@@ -56,9 +57,9 @@ function makeId(): string {
 function emptyReport(table = ""): ReportDesign {
   return {
     id: makeId(),
-    name: "Nuevo informe",
+    name: t("Nuevo informe"),
     table,
-    title: "Informe",
+    title: t("Informe"),
     subtitle: "",
     columns: [],
     labels: [],
@@ -149,8 +150,8 @@ function buildAggregateQuery(
 
 function cellText(value: CellValue): string {
   if (value === null) return "—";
-  if (isBlob(value)) return `BLOB · ${value.length.toLocaleString("es-ES")} bytes`;
-  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (isBlob(value)) return t("BLOB · {bytes} bytes", { bytes: value.length.toLocaleString(numberLocale()) });
+  if (typeof value === "boolean") return value ? t("Sí") : t("No");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
@@ -263,15 +264,15 @@ export function ReportsView({ db }: ReportsViewProps) {
 
   const saveReport = async () => {
     if (!draft.name.trim()) {
-      notify("Escribe un nombre para el informe.", "error");
+      notify(t("Escribe un nombre para el informe."), "error");
       return;
     }
     if (!draft.table || !tables.includes(draft.table)) {
-      notify("Elige una tabla de origen válida.", "error");
+      notify(t("Elige una tabla de origen válida."), "error");
       return;
     }
     if (draft.columns.length === 0 && !draft.groupColumn && draft.aggregateFunction === "none") {
-      notify("Selecciona al menos una columna.", "error");
+      notify(t("Selecciona al menos una columna."), "error");
       return;
     }
     const next = reports.some((report) => report.id === draft.id)
@@ -282,7 +283,7 @@ export function ReportsView({ db }: ReportsViewProps) {
       await api.setMetadata(METADATA_KEY, { version: 1, reports: next } satisfies ReportsMetadata);
       setReports(next);
       setDraft({ ...draft, name: draft.name.trim() });
-      notify("Diseño del informe guardado.", "success");
+      notify(t("Diseño del informe guardado."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     } finally {
@@ -301,7 +302,7 @@ export function ReportsView({ db }: ReportsViewProps) {
       setPreview(null);
       setPreviewIsSummary(false);
       setPreviewDate(null);
-      notify("Informe eliminado.", "success");
+      notify(t("Informe eliminado."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     } finally {
@@ -311,27 +312,27 @@ export function ReportsView({ db }: ReportsViewProps) {
 
   const runPreview = async () => {
     if (!draft.table || !tables.includes(draft.table)) {
-      notify("Elige una tabla de origen válida.", "error");
+      notify(t("Elige una tabla de origen válida."), "error");
       return;
     }
     const summaryMode = Boolean(draft.groupColumn || draft.aggregateFunction !== "none");
     const chosenColumns = draft.columns.filter((name) => columns.some((column) => column.name === name));
     if (!summaryMode && chosenColumns.length === 0) {
-      notify("Selecciona al menos una columna para la vista previa.", "error");
+      notify(t("Selecciona al menos una columna para la vista previa."), "error");
       return;
     }
     if (draft.groupColumn && !columns.some((column) => column.name === draft.groupColumn)) {
-      notify("Elige una columna válida para agrupar.", "error");
+      notify(t("Elige una columna válida para agrupar."), "error");
       return;
     }
     if (["sum", "avg", "min", "max"].includes(draft.aggregateFunction) && !columns.some((column) => column.name === draft.aggregateColumn)) {
-      notify("Elige una columna válida para calcular el resumen.", "error");
+      notify(t("Elige una columna válida para calcular el resumen."), "error");
       return;
     }
     if (["sum", "avg"].includes(draft.aggregateFunction)) {
       const metric = columns.find((column) => column.name === draft.aggregateColumn);
       if (!metric || !/(INT|REAL|NUM|DEC|FLOAT|DOUBLE)/.test(metric.type.toUpperCase())) {
-        notify("Suma y media solo están disponibles para columnas de tipo numérico.", "error");
+        notify(t("Suma y media solo están disponibles para columnas de tipo numérico."), "error");
         return;
       }
     }
@@ -457,27 +458,27 @@ export function ReportsView({ db }: ReportsViewProps) {
 
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 20 }}>Informes</h1>
-          <div className="report-hint">Diseña un resumen imprimible a partir de una tabla de esta base de datos.</div>
+          <h1 style={{ margin: 0, fontSize: 20 }}>{t("Informes")}</h1>
+          <div className="report-hint">{t("Diseña un resumen imprimible a partir de una tabla de esta base de datos.")}</div>
         </div>
         <div className="report-toolbar">
           <button className="btn" onClick={() => { setDraft(emptyReport(tables[0] ?? "")); setPreview(null); setPreviewIsSummary(false); setPreviewDate(null); }}>
-            + Nuevo informe
+            {t("+ Nuevo informe")}
           </button>
           <button className="btn btn-primary" disabled={saving || loadingMetadata} onClick={saveReport}>
-            {saving ? "Guardando…" : "Guardar diseño"}
+            {saving ? t("Guardando…") : t("Guardar diseño")}
           </button>
           {reports.some((report) => report.id === draft.id) && (
-            <button className="btn btn-danger-ghost" disabled={saving} onClick={deleteReport}>Eliminar</button>
+            <button className="btn btn-danger-ghost" disabled={saving} onClick={deleteReport}>{t("Eliminar")}</button>
           )}
         </div>
       </header>
 
       <div className="report-layout">
         <aside className="report-panel">
-          <h2 style={{ fontSize: 15 }}>Mis informes</h2>
-          {loadingMetadata ? <p className="report-hint">Cargando diseños guardados…</p> : reports.length === 0 ? (
-            <p className="report-hint">Todavía no hay informes guardados. Configura uno y pulsa «Guardar diseño» para conservarlo en esta base de datos.</p>
+          <h2 style={{ fontSize: 15 }}>{t("Mis informes")}</h2>
+          {loadingMetadata ? <p className="report-hint">{t("Cargando diseños guardados…")}</p> : reports.length === 0 ? (
+            <p className="report-hint">{t("Todavía no hay informes guardados. Configura uno y pulsa «Guardar diseño» para conservarlo en esta base de datos.")}</p>
           ) : (
             <div className="report-list">
               {reports.map((report) => (
@@ -490,37 +491,37 @@ export function ReportsView({ db }: ReportsViewProps) {
           <hr style={{ border: 0, borderTop: "1px solid var(--border)", margin: "16px 0" }} />
           <div className="report-fields">
             <div className="report-field report-wide">
-              <label htmlFor="report-name">Nombre del diseño</label>
-              <input id="report-name" className="input report-input" value={draft.name} maxLength={100} onChange={(event) => updateDraft({ name: event.target.value })} placeholder="p. ej. Inventario por almacén" />
+              <label htmlFor="report-name">{t("Nombre del diseño")}</label>
+              <input id="report-name" className="input report-input" value={draft.name} maxLength={100} onChange={(event) => updateDraft({ name: event.target.value })} placeholder={t("p. ej. Inventario por almacén")} />
             </div>
             <div className="report-field report-wide">
-              <label htmlFor="report-table">Tabla de origen</label>
+              <label htmlFor="report-table">{t("Tabla de origen")}</label>
               <select id="report-table" className="select report-input" value={draft.table} onChange={(event) => changeSource(event.target.value)} disabled={tables.length === 0}>
-                {tables.length === 0 ? <option value="">No hay tablas disponibles</option> : tables.map((table) => <option key={table} value={table}>{table}</option>)}
+                {tables.length === 0 ? <option value="">{t("No hay tablas disponibles")}</option> : tables.map((table) => <option key={table} value={table}>{table}</option>)}
               </select>
             </div>
             <div className="report-field report-wide">
-              <label htmlFor="report-title">Título del informe</label>
+              <label htmlFor="report-title">{t("Título del informe")}</label>
               <input id="report-title" className="input report-input" value={draft.title} maxLength={160} onChange={(event) => updateDraft({ title: event.target.value })} />
             </div>
             <div className="report-field report-wide">
-              <label htmlFor="report-subtitle">Subtítulo (opcional)</label>
-              <input id="report-subtitle" className="input report-input" value={draft.subtitle} maxLength={240} onChange={(event) => updateDraft({ subtitle: event.target.value })} placeholder="Contexto, periodo o notas" />
+              <label htmlFor="report-subtitle">{t("Subtítulo (opcional)")}</label>
+              <input id="report-subtitle" className="input report-input" value={draft.subtitle} maxLength={240} onChange={(event) => updateDraft({ subtitle: event.target.value })} placeholder={t("Contexto, periodo o notas")} />
             </div>
             <div className="report-field report-wide">
-              <label htmlFor="report-labels">Etiquetas (separadas por comas)</label>
-              <input id="report-labels" className="input report-input" value={draft.labels.join(", ")} onChange={(event) => changeLabels(event.target.value)} placeholder="p. ej. Ventas, Trimestre 2" />
+              <label htmlFor="report-labels">{t("Etiquetas (separadas por comas)")}</label>
+              <input id="report-labels" className="input report-input" value={draft.labels.join(", ")} onChange={(event) => changeLabels(event.target.value)} placeholder={t("p. ej. Ventas, Trimestre 2")} />
             </div>
           </div>
         </aside>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
           <div className="report-panel">
-            <h2 style={{ fontSize: 15, marginBottom: 12 }}>Preparar los datos</h2>
+            <h2 style={{ fontSize: 15, marginBottom: 12 }}>{t("Preparar los datos")}</h2>
             <div className="report-fields">
               <div className="report-field report-wide">
-                <span className="report-label">Columnas del informe</span>
-                {loadingColumns ? <p className="report-hint">Leyendo columnas…</p> : columns.length === 0 ? <p className="report-hint">Selecciona una tabla con columnas.</p> : (
+                <span className="report-label">{t("Columnas del informe")}</span>
+                {loadingColumns ? <p className="report-hint">{t("Leyendo columnas…")}</p> : columns.length === 0 ? <p className="report-hint">{t("Selecciona una tabla con columnas.")}</p> : (
                   <div className="report-column-list">
                     {columns.map((column) => (
                       <label className="report-column-option" key={column.name}>
@@ -532,7 +533,7 @@ export function ReportsView({ db }: ReportsViewProps) {
                 )}
               </div>
               <div className="report-field report-wide">
-                <span className="report-label">Orden de las columnas <span style={{ fontWeight: 400 }}>(arrastra las tarjetas para reorganizar)</span></span>
+                <span className="report-label">{t("Orden de las columnas")} <span style={{ fontWeight: 400 }}>{t("(arrastra las tarjetas para reorganizar)")}</span></span>
                 <div className="report-column-list" onDragOver={(event) => event.preventDefault()}>
                   {draft.columns.map((name, index) => (
                     <div key={name} className="report-order-card" draggable onDragStart={() => setDraggedColumn(name)} onDragEnd={() => setDraggedColumn(null)} onDrop={(event) => {
@@ -544,92 +545,92 @@ export function ReportsView({ db }: ReportsViewProps) {
                       <span className="report-drag-handle" aria-hidden="true">⠿</span><span>{index + 1}.</span><strong style={{ fontWeight: 550 }}>{name}</strong>
                     </div>
                   ))}
-                  {draft.columns.length === 0 && <span className="report-hint">Marca una o más columnas; aquí podrás cambiar su orden.</span>}
+                  {draft.columns.length === 0 && <span className="report-hint">{t("Marca una o más columnas; aquí podrás cambiar su orden.")}</span>}
                 </div>
               </div>
               <div className="report-field">
-                <label htmlFor="report-filter-column">Filtrar registros</label>
+                <label htmlFor="report-filter-column">{t("Filtrar registros")}</label>
                 <select id="report-filter-column" className="select report-input" value={draft.filter.column} onChange={(event) => updateDraft({ filter: { ...draft.filter, column: event.target.value } })}>
-                  <option value="">Sin filtro</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
+                  <option value="">{t("Sin filtro")}</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
                 </select>
               </div>
               <div className="report-field">
-                <label htmlFor="report-filter-operator">Condición</label>
+                <label htmlFor="report-filter-operator">{t("Condición")}</label>
                 <select id="report-filter-operator" className="select report-input" value={draft.filter.operator} onChange={(event) => updateDraft({ filter: { ...draft.filter, operator: event.target.value as FilterOperator } })}>
-                  {OPERATORS.map((operator) => <option key={operator.value} value={operator.value}>{operator.label}</option>)}
+                  {OPERATORS.map((operator) => <option key={operator.value} value={operator.value}>{t(operator.label)}</option>)}
                 </select>
               </div>
               <div className="report-field report-wide">
-                <label htmlFor="report-filter-value">Valor a buscar</label>
-                <input id="report-filter-value" className="input report-input" value={draft.filter.value} disabled={!draft.filter.column} onChange={(event) => updateDraft({ filter: { ...draft.filter, value: event.target.value } })} placeholder="Escribe el valor; no hace falta conocer SQL" />
+                <label htmlFor="report-filter-value">{t("Valor a buscar")}</label>
+                <input id="report-filter-value" className="input report-input" value={draft.filter.value} disabled={!draft.filter.column} onChange={(event) => updateDraft({ filter: { ...draft.filter, value: event.target.value } })} placeholder={t("Escribe el valor; no hace falta conocer SQL")} />
               </div>
               <div className="report-field">
-                <label htmlFor="report-group-column">Agrupar por</label>
+                <label htmlFor="report-group-column">{t("Agrupar por")}</label>
                 <select id="report-group-column" className="select report-input" value={draft.groupColumn} onChange={(event) => updateDraft({ groupColumn: event.target.value })}>
-                  <option value="">Sin agrupación</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
+                  <option value="">{t("Sin agrupación")}</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
                 </select>
               </div>
               <div className="report-field">
-                <label htmlFor="report-aggregate-function">Cálculo</label>
+                <label htmlFor="report-aggregate-function">{t("Cálculo")}</label>
                 <select id="report-aggregate-function" className="select report-input" value={draft.aggregateFunction} onChange={(event) => updateDraft({ aggregateFunction: event.target.value as AggregateOperation })}>
-                  <option value="none">Ninguno (detalle)</option><option value="count">Recuento de filas</option><option value="sum">Suma</option><option value="avg">Media</option><option value="min">Mínimo</option><option value="max">Máximo</option>
+                  <option value="none">{t("Ninguno (detalle)")}</option><option value="count">{t("Recuento de filas")}</option><option value="sum">{t("Suma")}</option><option value="avg">{t("Media")}</option><option value="min">{t("Mínimo")}</option><option value="max">{t("Máximo")}</option>
                 </select>
               </div>
               <div className="report-field report-wide">
-                <label htmlFor="report-aggregate-column">Campo para el cálculo</label>
+                <label htmlFor="report-aggregate-column">{t("Campo para el cálculo")}</label>
                 <select id="report-aggregate-column" className="select report-input" value={draft.aggregateColumn} disabled={["none", "count"].includes(draft.aggregateFunction)} onChange={(event) => updateDraft({ aggregateColumn: event.target.value })}>
-                  <option value="">Elige un campo</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name} · {column.type || "ANY"}</option>)}
+                  <option value="">{t("Elige un campo")}</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name} · {column.type || "ANY"}</option>)}
                 </select>
               </div>
               <div className="report-field">
-                <label htmlFor="report-sort-column">{draft.groupColumn || draft.aggregateFunction !== "none" ? "Ordenar detalle por (solo informes sin cálculo)" : "Ordenar filas por"}</label>
+                <label htmlFor="report-sort-column">{draft.groupColumn || draft.aggregateFunction !== "none" ? t("Ordenar detalle por (solo informes sin cálculo)") : t("Ordenar filas por")}</label>
                 <select id="report-sort-column" className="select report-input" disabled={Boolean(draft.groupColumn || draft.aggregateFunction !== "none")} value={draft.sortColumn} onChange={(event) => updateDraft({ sortColumn: event.target.value })}>
-                  <option value="">Orden original</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
+                  <option value="">{t("Orden original")}</option>{columns.map((column) => <option key={column.name} value={column.name}>{column.name}</option>)}
                 </select>
               </div>
               <div className="report-field">
-                <label htmlFor="report-sort-direction">{draft.groupColumn || draft.aggregateFunction !== "none" ? "Orden del resultado" : "Dirección"}</label>
+                <label htmlFor="report-sort-direction">{draft.groupColumn || draft.aggregateFunction !== "none" ? t("Orden del resultado") : t("Dirección")}</label>
                 <select id="report-sort-direction" className="select report-input" value={draft.sortDirection} onChange={(event) => updateDraft({ sortDirection: event.target.value as "asc" | "desc" })}>
-                  <option value="asc">{draft.groupColumn || draft.aggregateFunction !== "none" ? "Menor a mayor" : "Ascendente (A → Z)"}</option><option value="desc">{draft.groupColumn || draft.aggregateFunction !== "none" ? "Mayor a menor" : "Descendente (Z → A)"}</option>
+                  <option value="asc">{draft.groupColumn || draft.aggregateFunction !== "none" ? t("Menor a mayor") : t("Ascendente (A → Z)")}</option><option value="desc">{draft.groupColumn || draft.aggregateFunction !== "none" ? t("Mayor a menor") : t("Descendente (Z → A)")}</option>
                 </select>
               </div>
               <div className="report-field">
-                <label htmlFor="report-limit">Máximo de registros</label>
+                <label htmlFor="report-limit">{t("Máximo de registros")}</label>
                 <input id="report-limit" className="input report-input" type="number" min={1} max={MAX_REPORT_ROWS} value={draft.limit} onChange={(event) => updateDraft({ limit: Math.max(1, Math.min(MAX_REPORT_ROWS, Number(event.target.value) || 1)) })} />
               </div>
               <div className="report-field" style={{ justifyContent: "end" }}>
                 <button className="btn btn-primary" disabled={loadingPreview || loadingColumns || (!draft.columns.length && !draft.groupColumn && draft.aggregateFunction === "none")} onClick={runPreview}>
-                  {loadingPreview ? "Preparando…" : "Actualizar vista previa"}
+                  {loadingPreview ? t("Preparando…") : t("Actualizar vista previa")}
                 </button>
               </div>
             </div>
-            <p className="report-hint" style={{ margin: "12px 0 0" }}>El filtro trata el valor como texto literal; no se ejecuta SQL escrito por el usuario. Puedes agrupar por un campo y contar filas o calcular suma, media, mínimo y máximo sobre otro. Suma y media requieren valores numéricos. El límite es {MAX_REPORT_ROWS.toLocaleString("es-ES")} filas o grupos.</p>
+            <p className="report-hint" style={{ margin: "12px 0 0" }}>{t("El filtro trata el valor como texto literal; no se ejecuta SQL escrito por el usuario. Puedes agrupar por un campo y contar filas o calcular suma, media, mínimo y máximo sobre otro. Suma y media requieren valores numéricos. El límite es")} {MAX_REPORT_ROWS.toLocaleString(numberLocale())} {t("filas o grupos.")}</p>
           </div>
 
-          <section className={`report-panel ${preview ? "ieti-reports-print" : ""}`} aria-label="Vista previa del informe">
+          <section className={`report-panel ${preview ? "ieti-reports-print" : ""}`} aria-label={t("Vista previa del informe")}>
             <div className="report-preview-head">
               <div>
-                <h2 className="report-preview-title">{draft.title.trim() || "Informe"}</h2>
+                <h2 className="report-preview-title">{draft.title.trim() || t("Informe")}</h2>
                 {draft.subtitle.trim() && <p className="report-preview-subtitle">{draft.subtitle}</p>}
-                <div className="report-meta-line">{draft.table || "Sin tabla"}{previewDate ? ` · ${previewDate.toLocaleString("es-ES")}` : " · La vista previa aún no se ha generado"}{preview ? ` · ${preview.rows.length.toLocaleString("es-ES")} ${previewIsSummary ? draft.groupColumn ? "grupos" : "resumen" : "registros"}` : ""}</div>
+                <div className="report-meta-line">{draft.table || t("Sin tabla")}{previewDate ? ` · ${previewDate.toLocaleString(numberLocale())}` : ` · ${t("La vista previa aún no se ha generado")}`}{preview ? ` · ${preview.rows.length.toLocaleString(numberLocale())} ${previewIsSummary ? draft.groupColumn ? t("grupos") : t("resumen") : t("registros")}` : ""}</div>
                 {draft.labels.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>{draft.labels.map((label, index) => <span className="report-chip" key={`${label}-${index}`}>{label}</span>)}</div>}
               </div>
-              <button className="btn" disabled={!preview || loadingPreview} onClick={() => window.print()}>Imprimir / Guardar PDF</button>
+              <button className="btn" disabled={!preview || loadingPreview} onClick={() => window.print()}>{t("Imprimir / Guardar PDF")}</button>
             </div>
             {!preview ? (
-              <div className="report-empty">Ajusta las opciones y pulsa «Actualizar vista previa» para revisar el informe antes de imprimirlo.</div>
+              <div className="report-empty">{t("Ajusta las opciones y pulsa «Actualizar vista previa» para revisar el informe antes de imprimirlo.")}</div>
             ) : (
               <div className="report-table-wrap">
                 <table className="report-table">
                   <thead><tr>{preview.columns.map((name) => <th key={name}>{name}</th>)}</tr></thead>
                   <tbody>
                     {preview.rows.map((row, rowIndex) => <tr key={rowIndex}>{preview.columns.map((name, columnIndex) => <td key={`${name}-${columnIndex}`}>{cellText(row[columnIndex] ?? null)}</td>)}</tr>)}
-                    {preview.rows.length === 0 && <tr><td className="report-empty" colSpan={Math.max(1, preview.columns.length)}>No hay registros que coincidan con este criterio.</td></tr>}
+                    {preview.rows.length === 0 && <tr><td className="report-empty" colSpan={Math.max(1, preview.columns.length)}>{t("No hay registros que coincidan con este criterio.")}</td></tr>}
                   </tbody>
                 </table>
               </div>
             )}
-            {preview?.truncated && <p className="report-hint" style={{ marginBottom: 0 }}>Se alcanzó el límite configurado; puede haber más registros.</p>}
+            {preview?.truncated && <p className="report-hint" style={{ marginBottom: 0 }}>{t("Se alcanzó el límite configurado; puede haber más registros.")}</p>}
           </section>
         </section>
       </div>

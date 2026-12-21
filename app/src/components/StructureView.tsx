@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../api";
 import { notify } from "../toast";
@@ -69,19 +70,19 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
   return (
     <div className="structure">
       <div className="toolbar">
-        <span className="section-chip">{isView ? "Vista (solo lectura)" : "Tabla"}</span>
+        <span className="section-chip">{isView ? t("Vista (solo lectura)") : t("Tabla")}</span>
         {!isView && (
           <>
             <button className="btn btn-sm" onClick={() => setShowAddCol(true)}>
               <IconPlus />
-              Columna
+              {t("Columna")}
             </button>
             <button className="btn btn-sm" onClick={() => setShowIndex(true)}>
               <IconKey />
-              Índice
+              {t("Índice")}
             </button>
             <button className="btn btn-sm" onClick={() => setPending({ kind: "rename-table" })}>
-              Renombrar tabla
+              {t("Renombrar tabla")}
             </button>
           </>
         )}
@@ -90,7 +91,7 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
           {!isView && (
             <button className="btn btn-sm btn-danger-ghost" onClick={() => setPending({ kind: "drop-table" })}>
               <IconTrash />
-              Eliminar tabla
+              {t("Eliminar tabla")}
             </button>
           )}
         </div>
@@ -98,14 +99,14 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
 
       <div className="structure-scroll">
         <section className="panel">
-          <h3>Columnas</h3>
+          <h3>{t("Columnas")}</h3>
           <table className="mini-table">
             <thead>
               <tr>
                 <th style={{ width: 40 }}>#</th>
-                <th>Nombre</th>
-                <th>Tipo</th>
-                <th>Restricciones</th>
+                <th>{t("Nombre")}</th>
+                <th>{t("Tipo")}</th>
+                <th>{t("Restricciones")}</th>
                 {!isView && <th style={{ width: 120 }}></th>}
               </tr>
             </thead>
@@ -114,18 +115,18 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
                 <tr key={c.cid}>
                   <td className="muted">{c.cid}</td>
                   <td className="mono">{c.name}</td>
-                  <td className="mono">{c.type || <span className="muted">ANY</span>}</td>
+                  <td className="mono">{c.type || <span className="muted">{t("ANY")}</span>}</td>
                   <td>
                     <div className="badges">
                       {c.pk > 0 && (
                         <span className="badge badge-accent">
-                          <IconKey /> PK{pkCols.length > 1 ? c.pk : ""}
+                          <IconKey /> {t("PK")}{pkCols.length > 1 ? c.pk : ""}
                         </span>
                       )}
-                      {c.notnull && <span className="badge badge-warn">NOT NULL</span>}
+                      {c.notnull && <span className="badge badge-warn">{t("NOT NULL")}</span>}
                       {c.defaultValue !== null && (
-                        <span className="badge" title="Valor por defecto">
-                          DEFAULT {c.defaultValue}
+                        <span className="badge" title={t("Valor por defecto")}>
+                          {t("DEFAULT")} {c.defaultValue}
                         </span>
                       )}
                       {!c.notnull && c.pk === 0 && c.defaultValue === null && (
@@ -139,13 +140,13 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
                         className="link-btn"
                         onClick={() => setPending({ kind: "rename-col", col: c.name })}
                       >
-                        Renombrar
+                        {t("Renombrar")}
                       </button>
                       <button
                         className="link-btn danger"
                         onClick={() => setPending({ kind: "drop-col", col: c.name })}
                       >
-                        Borrar
+                        {t("Borrar")}
                       </button>
                     </td>
                   )}
@@ -156,26 +157,26 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
         </section>
 
         <section className="panel">
-          <h3>Índices</h3>
+          <h3>{t("Índices")}</h3>
           {indexes.length === 0 ? (
-            <p className="muted">Sin índices definidos.</p>
+            <p className="muted">{t("Sin índices definidos.")}</p>
           ) : (
             <ul className="kv-list">
               {indexes.map((i) => (
                 <li key={i.name}>
                   <span className="mono">{i.name}</span>
                   <span className="muted">({i.columns.join(", ")})</span>
-                  <span className="badge">{i.unique ? "UNIQUE" : "índice"}</span>
+                  <span className="badge">{i.unique ? t("UNIQUE") : t("Índice")}</span>
                   {i.origin === "c" && !isView && (
                     <button
                       className="link-btn danger"
                       onClick={() => setPending({ kind: "drop-index", name: i.name })}
                     >
-                      Borrar
+                      {t("Borrar")}
                     </button>
                   )}
-                  {i.origin === "pk" && <span className="badge badge-accent">clave primaria</span>}
-                  {i.origin === "u" && <span className="badge">automático</span>}
+                  {i.origin === "pk" && <span className="badge badge-accent">{t("clave primaria")}</span>}
+                  {i.origin === "u" && <span className="badge">{t("automático")}</span>}
                 </li>
               ))}
             </ul>
@@ -183,9 +184,9 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
         </section>
 
         <section className="panel">
-          <h3>Claves foráneas</h3>
+          <h3>{t("Claves foráneas")}</h3>
           {fks.length === 0 ? (
-            <p className="muted">Sin claves foráneas.</p>
+            <p className="muted">{t("Sin claves foráneas.")}</p>
           ) : (
             <ul className="kv-list">
               {fks.map((f) => (
@@ -205,16 +206,16 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
         {table.sql && (
           <section className="panel">
             <div className="panel-head">
-              <h3>Definición SQL</h3>
+              <h3>{t("Definición SQL")}</h3>
               <button
                 className="btn btn-sm"
                 onClick={async () => {
                   await navigator.clipboard.writeText(table.sql ?? "");
-                  notify("SQL copiado al portapapeles", "success");
+                  notify(t("SQL copiado al portapapeles"), "success");
                 }}
               >
                 <IconCopy />
-                Copiar
+                {t("Copiar")}
               </button>
             </div>
             <pre className="sql-block">{table.sql};</pre>
@@ -246,14 +247,14 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
 
       {pending?.kind === "rename-table" && (
         <PromptDialog
-          title="Renombrar tabla"
-          label="Nuevo nombre"
+          title={t("Renombrar tabla")}
+          label={t("Nuevo nombre")}
           initial={table.name}
           onSubmit={async (v) => {
             setPending(null);
             try {
               await api.renameTable(table.name, v);
-              notify("Tabla renombrada", "success");
+              notify(t("Tabla renombrada"), "success");
               onRenamed(v);
             } catch (e) {
               notify(errorText(e), "error");
@@ -264,21 +265,20 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
       )}
       {pending?.kind === "drop-table" && (
         <ConfirmDialog
-          title="Eliminar tabla"
+          title={t("Eliminar tabla")}
           message={
             <>
-              ¿Eliminar la tabla <b>{table.name}</b> con todos sus datos? Esta acción no se puede
-              deshacer.
+              {t("¿Eliminar la tabla")} <b>{table.name}</b> {t("con todos sus datos? Esta acción no se puede\n              deshacer.")}
             </>
           }
-          confirmLabel="Eliminar tabla"
+          confirmLabel={t("Eliminar tabla")}
           danger
           onCancel={() => setPending(null)}
           onConfirm={async () => {
             setPending(null);
             try {
               await api.dropTable(table.name, false);
-              notify("Tabla eliminada", "success");
+              notify(t("Tabla eliminada"), "success");
               onDropped();
             } catch (e) {
               notify(errorText(e), "error");
@@ -288,8 +288,8 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
       )}
       {pending?.kind === "rename-col" && (
         <PromptDialog
-          title="Renombrar columna"
-          label="Nuevo nombre"
+          title={t("Renombrar columna")}
+          label={t("Nuevo nombre")}
           initial={pending.col}
           onSubmit={async (v) => {
             const old = pending.col;
@@ -301,14 +301,13 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
       )}
       {pending?.kind === "drop-col" && (
         <ConfirmDialog
-          title="Eliminar columna"
+          title={t("Eliminar columna")}
           message={
             <>
-              ¿Eliminar la columna <b>{pending.col}</b> y sus datos? Esta acción no se puede
-              deshacer.
+              {t("¿Eliminar la columna")} <b>{pending.col}</b> {t("y sus datos? Esta acción no se puede\n              deshacer.")}
             </>
           }
-          confirmLabel="Eliminar columna"
+          confirmLabel={t("Eliminar columna")}
           danger
           onCancel={() => setPending(null)}
           onConfirm={async () => {
@@ -320,10 +319,10 @@ export function StructureView({ table, onChanged, onRenamed, onDropped }: Struct
       )}
       {pending?.kind === "drop-index" && (
         <ConfirmDialog
-          title="Eliminar índice"
+          title={t("Eliminar índice")}
           message={
             <>
-              ¿Eliminar el índice <b>{pending.name}</b>?
+              {t("¿Eliminar el índice")} <b>{pending.name}</b>?
             </>
           }
           confirmLabel="Eliminar índice"

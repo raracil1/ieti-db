@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useMemo, useState } from "react";
 import type { DatabaseInfo, View } from "../types";
 import {
@@ -34,7 +35,7 @@ export function Sidebar({ db, view, onSelect, onNewTable, onRefresh, onClose }: 
     <aside className="sidebar">
       {!db ? (
         <div className="sidebar-empty">
-          <p>Sin base de datos abierta.</p>
+          <p>{t("Sin base de datos abierta.")}</p>
         </div>
       ) : (
         <>
@@ -44,13 +45,13 @@ export function Sidebar({ db, view, onSelect, onNewTable, onRefresh, onClose }: 
               onClick={() => onSelect({ kind: "sql" })}
             >
               <IconSql className="side-icon" />
-              <span>Consultas SQL</span>
+              <span>{t("Consultas SQL")}</span>
             </button>
           </div>
 
           <div className="sidebar-head">
-            <span>Esquema</span>
-            <button className="icon-btn icon-btn-sm" onClick={onRefresh} title="Recargar">
+            <span>{t("Esquema")}</span>
+            <button className="icon-btn icon-btn-sm" onClick={onRefresh} title={t("Recargar")}>
               <IconRefresh />
             </button>
           </div>
@@ -58,7 +59,7 @@ export function Sidebar({ db, view, onSelect, onNewTable, onRefresh, onClose }: 
           <div className="search-box">
             <IconSearch />
             <input
-              placeholder="Filtrar tablas…"
+              placeholder={t("Filtrar tablas…")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
@@ -67,26 +68,26 @@ export function Sidebar({ db, view, onSelect, onNewTable, onRefresh, onClose }: 
           <nav className="table-list">
             {tables.length === 0 && (
               <p className="sidebar-hint">
-                {db.tables.length === 0 ? "La base de datos está vacía." : "Sin resultados."}
+                {db.tables.length === 0 ? t("La base de datos está vacía.") : t("Sin resultados.")}
               </p>
             )}
-            {tables.map((t) => (
+            {tables.map((tableInfo) => (
               <button
-                key={t.name}
+                key={tableInfo.name}
                 className={`side-item ${
-                  view.kind === "table" && view.name === t.name ? "active" : ""
+                  view.kind === "table" && view.name === tableInfo.name ? "active" : ""
                 }`}
-                onClick={() => onSelect({ kind: "table", name: t.name, tab: "data" })}
-                title={t.name}
+                onClick={() => onSelect({ kind: "table", name: tableInfo.name, tab: "data" })}
+                title={tableInfo.name}
               >
-                {t.kind === "view" ? (
+                {tableInfo.kind === "view" ? (
                   <IconView className="side-icon" />
                 ) : (
                   <IconTable className="side-icon" />
                 )}
-                <span className="side-label">{t.name}</span>
+                <span className="side-label">{tableInfo.name}</span>
                 <span className="side-count">
-                  {t.kind === "view" ? "vista" : t.rowCount.toLocaleString("es-ES")}
+                  {tableInfo.kind === "view" ? t("vista") : tableInfo.rowCount.toLocaleString(numberLocale())}
                 </span>
               </button>
             ))}
@@ -95,14 +96,14 @@ export function Sidebar({ db, view, onSelect, onNewTable, onRefresh, onClose }: 
           <div className="sidebar-footer">
             <button className="btn btn-primary btn-block" onClick={onNewTable}>
               <IconPlus />
-              Nueva tabla
+              {t("Nueva tabla")}
             </button>
             <button className="btn btn-block" onClick={onClose}>
               <IconDatabase />
-              Cerrar base de datos
+              {t("Cerrar base de datos")}
             </button>
             <div className="sidebar-stats">
-              {tableCount} tablas · {viewCount} vistas · SQLite {db.sqliteVersion}
+              {tableCount.toLocaleString(numberLocale())} {t("tablas ·")} {viewCount.toLocaleString(numberLocale())} {t("vistas · SQLite")} {db.sqliteVersion}
             </div>
           </div>
         </>

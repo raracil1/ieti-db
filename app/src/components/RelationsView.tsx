@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import {
   useCallback,
   useEffect,
@@ -259,11 +260,11 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
       const child = connector?.dataset.relationTarget;
       if (!child) return;
       if (child === current.parent) {
-        notify("No se puede crear una auto-relación", "error");
+        notify(t("No se puede crear una auto-relación"), "error");
         return;
       }
       if (tablesByName.get(current.parent)?.kind !== "table" || tablesByName.get(child)?.kind !== "table") {
-        notify("Las relaciones solo se pueden crear entre tablas", "error");
+        notify(t("Las relaciones solo se pueden crear entre tablas"), "error");
         return;
       }
       const primaryKeys = (schemas[current.parent]?.columns ?? []).filter((column) => column.pk > 0);
@@ -272,7 +273,7 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
         return;
       }
       if (primaryKeys.length > 1) {
-        notify("Por ahora, las relaciones gráficas requieren una clave primaria de una sola columna", "error");
+        notify(t("Por ahora, las relaciones gráficas requieren una clave primaria de una sola columna"), "error");
         return;
       }
       setDraft({ parent: current.parent, child });
@@ -308,22 +309,22 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
       <div className="toolbar" style={{ gap: 10 }}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 13, fontWeight: 600 }}>
-            Arrastra el conector de una tabla al conector de otra para crear una relación
+            {t("Arrastra el conector de una tabla al conector de otra para crear una relación")}
           </div>
           <div className="muted" style={{ fontSize: 11.5, marginTop: 2 }}>
-            Las vistas se muestran como referencia; solo las tablas admiten nuevas relaciones.
+            {t("Las vistas se muestran como referencia; solo las tablas admiten nuevas relaciones.")}
           </div>
         </div>
-        <div aria-label="Leyenda de cardinalidad" style={{ display: "flex", alignItems: "center", gap: 6, flex: "none" }}>
-          <span className="badge badge-accent">1 · padre</span>
+        <div aria-label={t("Leyenda de cardinalidad")} style={{ display: "flex", alignItems: "center", gap: 6, flex: "none" }}>
+          <span className="badge badge-accent">{t("1 · padre")}</span>
           <span className="muted" aria-hidden="true">→</span>
-          <span className="badge">N · hija</span>
+          <span className="badge">{t("N · hija")}</span>
         </div>
-        <div className="toolbar-right" style={{ marginLeft: 4 }} aria-label="Zoom del diagrama">
-          <button className="btn btn-sm" type="button" aria-label="Alejar" onClick={() => zoomBy(0.9)} disabled={zoom <= 0.65}>−</button>
+        <div className="toolbar-right" style={{ marginLeft: 4 }} aria-label={t("Zoom del diagrama")}>
+          <button className="btn btn-sm" type="button" aria-label={t("Alejar")} onClick={() => zoomBy(0.9)} disabled={zoom <= 0.65}>−</button>
           <span className="muted" style={{ minWidth: 42, textAlign: "center", fontSize: 12 }} aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <button className="btn btn-sm" type="button" aria-label="Acercar" onClick={() => zoomBy(1.1)} disabled={zoom >= 1.5}>+</button>
-          <button className="btn btn-sm" type="button" onClick={() => setZoom(1)}>Restablecer</button>
+          <button className="btn btn-sm" type="button" aria-label={t("Acercar")} onClick={() => zoomBy(1.1)} disabled={zoom >= 1.5}>+</button>
+          <button className="btn btn-sm" type="button" onClick={() => setZoom(1)}>{t("Restablecer")}</button>
         </div>
       </div>
 
@@ -331,12 +332,12 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
         ref={viewportRef}
         className="erd-viewport"
         style={{ flex: 1, minHeight: 0, overflow: "auto", position: "relative", background: "var(--bg)", touchAction: "pan-x pan-y" }}
-        aria-label="Lienzo del diagrama entidad-relación"
+        aria-label={t("Lienzo del diagrama entidad-relación")}
       >
         {loading ? (
-          <div className="muted" style={{ padding: 28 }}>Cargando tablas y relaciones…</div>
+          <div className="muted" style={{ padding: 28 }}>{t("Cargando tablas y relaciones…")}</div>
         ) : tableNames.length === 0 ? (
-          <div className="muted" style={{ padding: 28 }}>Esta base de datos no contiene tablas ni vistas.</div>
+          <div className="muted" style={{ padding: 28 }}>{t("Esta base de datos no contiene tablas ni vistas.")}</div>
         ) : (
           <div style={{ width: diagramSize.width * zoom, height: diagramSize.height * zoom, position: "relative" }}>
             <div
@@ -353,7 +354,7 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
               }}
             >
               <svg
-                aria-label="Relaciones entre tablas"
+                aria-label={t("Relaciones entre tablas")}
                 role="img"
                 width={diagramSize.width}
                 height={diagramSize.height}
@@ -380,7 +381,7 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
                     <g key={relation.key}>
                       <title>{`${relation.parent}.${relation.to ?? "PK"} → ${relation.child}.${relation.from} (1 a N)`}</title>
                       <path d={d} fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd={`url(#${markerId})`} opacity="0.82" />
-                      <text x={midX} y={midY - 7} textAnchor="middle" fill="var(--muted)" fontSize="10" fontFamily="system-ui" paintOrder="stroke" stroke="var(--bg)" strokeWidth="4">1 → N</text>
+                      <text x={midX} y={midY - 7} textAnchor="middle" fill="var(--muted)" fontSize="10" fontFamily="system-ui" paintOrder="stroke" stroke="var(--bg)" strokeWidth="4">{t("1 → N")}</text>
                     </g>
                   );
                 })}
@@ -436,21 +437,21 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
                       background: "var(--bg-panel)", border: "1px solid var(--border-strong)", boxShadow: "var(--shadow-sm)",
                       userSelect: "none", touchAction: "none", cursor: dragRef.current?.table === table.name ? "grabbing" : "grab",
                     }}
-                    aria-label={`${isView ? "Vista" : "Tabla"} ${table.name}`}
+                    aria-label={t(isView ? "View {table}" : "Table {table}", { table: table.name })}
                   >
                     <button
                       type="button"
-                      aria-label={`Conector de destino para ${table.name}`}
-                      title={isView ? "Las vistas no aceptan relaciones" : "Suelta aquí el conector de la tabla padre"}
+                      aria-label={t("Destination connector for {table}", { table: table.name })}
+                      title={isView ? t("Las vistas no aceptan relaciones") : t("Suelta aquí el conector de la tabla padre")}
                       data-relation-target={isView ? undefined : table.name}
                       disabled={isView}
                       style={{ ...handleStyle, left: -12 }}
                       onPointerDown={(event) => event.stopPropagation()}
-                    >N</button>
+                    >{t("N")}</button>
                     <button
                       type="button"
-                      aria-label={`Arrastrar desde ${table.name}`}
-                      title={isView ? "Las vistas no pueden ser tablas padre" : "Arrastra para crear una relación"}
+                      aria-label={t("Drag from {table}", { table: table.name })}
+                      title={isView ? t("Las vistas no pueden ser tablas padre") : t("Arrastra para crear una relación")}
                       disabled={isView}
                       style={{ ...handleStyle, right: -12 }}
                       onPointerDown={(event) => startLink(table.name, event)}
@@ -458,14 +459,14 @@ export function RelationsView({ db, onChanged }: RelationsViewProps) {
                     <div style={{ height: CARD_HEADER_HEIGHT, display: "flex", alignItems: "center", gap: 7, padding: "0 13px", borderBottom: "1px solid var(--border)", background: "var(--bg-elev)" }}>
                       <span aria-hidden="true" style={{ color: "var(--accent)", fontSize: 13 }}>{isView ? "◫" : "▦"}</span>
                       <strong title={table.name} style={{ minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 13 }}>{table.name}</strong>
-                      <span className="badge" style={{ marginLeft: "auto" }}>{isView ? "VISTA" : "TABLA"}</span>
+                      <span className="badge" style={{ marginLeft: "auto" }}>{isView ? t("Vista") : t("Tabla")}</span>
                     </div>
                     <div style={{ maxHeight: MAX_VISIBLE_ROWS * CARD_ROW_HEIGHT, overflowY: columns.length > MAX_VISIBLE_ROWS ? "auto" : "hidden" }}>
                       {columns.length === 0 ? (
-                        <div className="muted" style={{ height: CARD_ROW_HEIGHT, padding: "6px 13px", fontSize: 11.5 }}>{loading ? "Cargando columnas…" : "Sin columnas"}</div>
+                        <div className="muted" style={{ height: CARD_ROW_HEIGHT, padding: "6px 13px", fontSize: 11.5 }}>{loading ? t("Cargando columnas…") : t("Sin columnas")}</div>
                       ) : columns.map((column) => (
                         <div key={`${column.cid}:${column.name}`} style={{ height: CARD_ROW_HEIGHT, display: "flex", alignItems: "center", gap: 6, padding: "0 13px", borderBottom: "1px solid var(--grid-line)", minWidth: 0 }}>
-                          <span title={column.pk > 0 ? "Clave primaria" : undefined} style={{ width: 14, flex: "none", textAlign: "center", color: column.pk > 0 ? "var(--warning)" : "var(--accent)", fontSize: 11, fontWeight: 700 }}>{column.pk > 0 ? "PK" : foreignColumns.has(column.name) ? "FK" : ""}</span>
+                          <span title={column.pk > 0 ? t("Clave primaria") : undefined} style={{ width: 14, flex: "none", textAlign: "center", color: column.pk > 0 ? "var(--warning)" : "var(--accent)", fontSize: 11, fontWeight: 700 }}>{column.pk > 0 ? t("PK") : foreignColumns.has(column.name) ? "FK" : ""}</span>
                           <span className="mono" title={column.name} style={{ minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", flex: 1, fontSize: 11.5 }}>{column.name}</span>
                           <span className="muted" title={column.type || "ANY"} style={{ maxWidth: 94, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontFamily: "var(--mono)", fontSize: 10 }}>{column.type || "ANY"}</span>
                         </div>
@@ -569,37 +570,37 @@ function RelationDialog({ parent, child, parentColumns, childColumns, busy, onCa
     >
       <div ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby={headingId} aria-describedby={descriptionId} tabIndex={-1}>
         <header className="modal-header">
-          <h2 id={headingId}>Crear relación entre tablas</h2>
-          <button className="icon-btn" type="button" aria-label="Cerrar diálogo" disabled={busy} onClick={onCancel}>×</button>
+          <h2 id={headingId}>{t("Crear relación entre tablas")}</h2>
+          <button className="icon-btn" type="button" aria-label={t("Cerrar diálogo")} disabled={busy} onClick={onCancel}>×</button>
         </header>
         <form onSubmit={submit}>
           <div className="modal-body">
             <p className="modal-text" id={descriptionId}>
-              Se añadirá una columna de clave foránea a <b>{child}</b>, apuntando a la clave primaria de <b>{parent}</b>. Esta operación modifica el esquema de la base de datos.
+              {t("Se añadirá una columna de clave foránea a")} <b>{child}</b>{t(", apuntando a la clave primaria de")} <b>{parent}</b>{t(". Esta operación modifica el esquema de la base de datos.")}
             </p>
             <label className="field" style={{ marginTop: 14 }}>
-              <span>Clave primaria de «{parent}»</span>
+              <span>{t("Clave primaria de «")}{parent}»</span>
               <select className="select" value={parentColumn} onChange={(event) => setParentColumn(event.target.value)} required>
                 {primaryKeys.map((column) => <option key={column.name} value={column.name}>{column.name}{column.type ? ` · ${column.type}` : ""}</option>)}
               </select>
             </label>
             <label className="field">
-              <span>Nuevo campo FK en «{child}»</span>
+              <span>{t("Nuevo campo FK en «")}{child}»</span>
               <input ref={childFieldRef} className="input" value={childColumn} onChange={(event) => setChildColumn(event.target.value)} autoComplete="off" required />
             </label>
             <label className="check check-block" style={{ marginTop: 2 }}>
               <input type="checkbox" checked={unique} onChange={(event) => setUnique(event.target.checked)} />
-              <span>Relación 1:1 (crear también una restricción UNIQUE)</span>
+              <span>{t("Relación 1:1 (crear también una restricción UNIQUE)")}</span>
             </label>
             <p className="hint" style={{ lineHeight: 1.5 }}>
-              Sin UNIQUE, varias filas hijas pueden referenciar una misma fila padre (1:N). Con UNIQUE, cada padre puede tener como máximo una fila hija (1:1).
+              {t("Sin UNIQUE, varias filas hijas pueden referenciar una misma fila padre (1:N). Con UNIQUE, cada padre puede tener como máximo una fila hija (1:1).")}
             </p>
             {validation && <p role="alert" style={{ color: "var(--danger)", fontSize: 12.5, margin: "10px 0 0" }}>{validation}</p>}
           </div>
           <footer className="modal-footer">
-            <button className="btn" type="button" onClick={onCancel} disabled={busy}>Cancelar</button>
+            <button className="btn" type="button" onClick={onCancel} disabled={busy}>{t("Cancelar")}</button>
             <button className="btn btn-primary" type="submit" disabled={busy || primaryKeys.length === 0}>
-              {busy ? "Creando…" : "Crear relación"}
+              {busy ? t("Creando…") : t("Crear relación")}
             </button>
           </footer>
         </form>

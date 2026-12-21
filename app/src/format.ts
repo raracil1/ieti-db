@@ -1,3 +1,5 @@
+import { numberLocale } from "./i18n";
+
 export const SQL_TYPES = [
   "INTEGER",
   "TEXT",
@@ -23,7 +25,7 @@ export function formatBytes(n: number): string {
 }
 
 export function formatNumber(n: number): string {
-  if (Number.isInteger(n)) return n.toLocaleString("es-ES");
+  if (Number.isInteger(n)) return n.toLocaleString(numberLocale());
   return String(n);
 }
 

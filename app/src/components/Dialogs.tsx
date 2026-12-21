@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import { api, errorText } from "../api";
 import { SQL_TYPES } from "../format";
@@ -52,7 +53,7 @@ function ColumnFields({
     <>
       <input
         className="input col-name"
-        placeholder="nombre"
+        placeholder={t("nombre")}
         value={c.name}
         onChange={(e) => onChange({ name: e.target.value })}
       />
@@ -66,10 +67,10 @@ function ColumnFields({
             {t}
           </option>
         ))}
-        <option value="">ANY</option>
+        <option value="">{t("ANY")}</option>
       </select>
       {singlePk && (
-        <label className="check" title="Clave primaria">
+        <label className="check" title={t("Clave primaria")}>
           <input
             type="checkbox"
             checked={c.primaryKey}
@@ -77,40 +78,40 @@ function ColumnFields({
               onChange({ primaryKey: e.target.checked, autoincrement: c.autoincrement && e.target.checked })
             }
           />
-          PK
+          {t("PK")}
         </label>
       )}
       {c.primaryKey && c.type === "INTEGER" && (
-        <label className="check" title="AUTOINCREMENT">
+        <label className="check" title={t("AUTOINCREMENT")}>
           <input
             type="checkbox"
             checked={c.autoincrement}
             onChange={(e) => onChange({ autoincrement: e.target.checked })}
           />
-          AUTOINC
+          {t("AUTOINC")}
         </label>
       )}
-      <label className="check" title="NOT NULL">
+      <label className="check" title={t("NOT NULL")}>
         <input
           type="checkbox"
           checked={c.notnull}
           onChange={(e) => onChange({ notnull: e.target.checked })}
         />
-        NN
+        {t("NN")}
       </label>
-      <label className="check" title="UNIQUE">
+      <label className="check" title={t("UNIQUE")}>
         <input
           type="checkbox"
           checked={c.unique}
           onChange={(e) => onChange({ unique: e.target.checked })}
         />
-        UQ
+        {t("UQ")}
       </label>
       <input
         className="input col-def"
-        placeholder="DEFAULT expr (opc.)"
+        placeholder={t("DEFAULT expr (opc.)")}
         value={c.def}
-        title="Expresión SQL opcional, p. ej. 0, 'x', CURRENT_TIMESTAMP, (date('now'))"
+        title={t("Expresión SQL opcional, p. ej. 0, 'x', CURRENT_TIMESTAMP, (date('now'))")}
         onChange={(e) => onChange({ def: e.target.value })}
       />
     </>
@@ -152,25 +153,25 @@ export function NewTableDialog({ onClose, onDone }: NewTableDialogProps) {
   return (
     <Modal
       wide
-      title="Nueva tabla"
+      title={t("Nueva tabla")}
       onClose={onClose}
       footer={
         <>
           <button className="btn" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button className="btn btn-primary" disabled={!valid} onClick={submit}>
-            Crear tabla
+            {t("Crear tabla")}
           </button>
         </>
       }
     >
       <label className="field">
-        <span>Nombre de la tabla</span>
+        <span>{t("Nombre de la tabla")}</span>
         <input
           className="input"
           autoFocus
-          placeholder="p. ej. clientes"
+          placeholder={t("p. ej. clientes")}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -178,10 +179,10 @@ export function NewTableDialog({ onClose, onDone }: NewTableDialogProps) {
 
       <div className="columns-editor">
         <div className="columns-head">
-          <span>Columnas</span>
+          <span>{t("Columnas")}</span>
           <button className="btn btn-sm" onClick={() => setCols((cs) => [...cs, emptyColumn()])}>
             <IconPlus />
-            Añadir columna
+            {t("Añadir columna")}
           </button>
         </div>
         {cols.map((c, i) => (
@@ -189,7 +190,7 @@ export function NewTableDialog({ onClose, onDone }: NewTableDialogProps) {
             <ColumnFields c={c} onChange={(p) => update(i, p)} singlePk={true} />
             <button
               className="icon-btn"
-              title="Quitar columna"
+              title={t("Quitar columna")}
               disabled={cols.length === 1}
               onClick={() => setCols((cs) => cs.filter((_, j) => j !== i))}
             >
@@ -199,8 +200,8 @@ export function NewTableDialog({ onClose, onDone }: NewTableDialogProps) {
         ))}
         <p className="hint">
           {pkCount > 1
-            ? "Varias columnas PK: se creará una clave primaria compuesta."
-            : "PK = clave primaria · NN = NOT NULL · UQ = UNIQUE · AUTOINC solo con INTEGER PK."}
+            ? t("Varias columnas PK: se creará una clave primaria compuesta.")
+            : t("PK = clave primaria · NN = NOT NULL · UQ = UNIQUE · AUTOINC solo con INTEGER PK.")}
         </p>
       </div>
     </Modal>
@@ -218,7 +219,7 @@ export function AddColumnDialog({ table, onClose, onDone }: AddColumnDialogProps
   const submit = async () => {
     try {
       await api.addColumn(table, toDef(c));
-      notify("Columna añadida", "success");
+      notify(t("Columna añadida"), "success");
       await onDone();
     } catch (e) {
       notify(errorText(e), "error");
@@ -231,10 +232,10 @@ export function AddColumnDialog({ table, onClose, onDone }: AddColumnDialogProps
       footer={
         <>
           <button className="btn" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button className="btn btn-primary" disabled={!c.name.trim()} onClick={submit}>
-            Añadir columna
+            {t("Añadir columna")}
           </button>
         </>
       }
@@ -243,8 +244,7 @@ export function AddColumnDialog({ table, onClose, onDone }: AddColumnDialogProps
         <ColumnFields c={c} onChange={(p) => setC((x) => ({ ...x, ...p }))} singlePk={false} />
       </div>
       <p className="hint">
-        Las columnas NOT NULL necesitan un DEFAULT para tablas con datos. No se pueden añadir
-        columnas PK a una tabla existente.
+        {t("Las columnas NOT NULL necesitan un DEFAULT para tablas con datos. No se pueden añadir\n        columnas PK a una tabla existente.")}
       </p>
     </Modal>
   );
@@ -268,7 +268,7 @@ export function CreateIndexDialog({ table, columns, onClose, onDone }: CreateInd
   const submit = async () => {
     try {
       await api.createIndex(table, name.trim(), picked, unique);
-      notify("Índice creado", "success");
+      notify(t("Índice creado"), "success");
       await onDone();
     } catch (e) {
       notify(errorText(e), "error");
@@ -282,29 +282,29 @@ export function CreateIndexDialog({ table, columns, onClose, onDone }: CreateInd
       footer={
         <>
           <button className="btn" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button className="btn btn-primary" disabled={picked.length === 0} onClick={submit}>
-            Crear índice
+            {t("Crear índice")}
           </button>
         </>
       }
     >
       <label className="field">
-        <span>Nombre (opcional, se genera automáticamente)</span>
+        <span>{t("Nombre (opcional, se genera automáticamente)")}</span>
         <input
           className="input"
-          placeholder="idx_..."
+          placeholder={t("idx_...")}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
       </label>
       <label className="check check-block">
         <input type="checkbox" checked={unique} onChange={(e) => setUnique(e.target.checked)} />
-        Índice UNIQUE
+        {t("Índice UNIQUE")}
       </label>
       <div className="field">
-        <span>Columnas (en orden de selección)</span>
+        <span>{t("Columnas (en orden de selección)")}</span>
         <div className="chip-list">
           {columns.map((col) => {
             const pos = picked.indexOf(col);

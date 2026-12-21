@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, errorText } from "../api";
@@ -85,7 +86,7 @@ export function TeacherMode({ onClose, onActivityChanged }: {
 
   const saveActivity = async () => {
     if (!title.trim() || !objective.trim() || !instructions.trim()) {
-      notify("Completa el título, el objetivo y las instrucciones.", "error");
+      notify(t("Completa el título, el objetivo y las instrucciones."), "error");
       return;
     }
     const activity: ActivityPackage = {
@@ -108,7 +109,7 @@ export function TeacherMode({ onClose, onActivityChanged }: {
       setActivities(next);
       setSelectedId(activity.id);
       onActivityChanged({ title: activity.title, objective: activity.objective, instructions: activity.instructions });
-      notify("Actividad guardada en esta base de datos.", "success");
+      notify(t("Actividad guardada en esta base de datos."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     } finally {
@@ -126,7 +127,7 @@ export function TeacherMode({ onClose, onActivityChanged }: {
 
   const exportActivity = async () => {
     if (!title.trim() || !objective.trim() || !instructions.trim()) {
-      notify("Guarda o completa una actividad antes de exportarla.", "error");
+      notify(t("Guarda o completa una actividad antes de exportarla."), "error");
       return;
     }
     const item: ActivityPackage = {
@@ -136,20 +137,20 @@ export function TeacherMode({ onClose, onActivityChanged }: {
       rubric: rubric.trim(), createdAt: new Date().toISOString(),
     };
     const path = await save({
-      title: "Exportar actividad didáctica",
+      title: t("Exportar actividad didáctica"),
       defaultPath: `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "actividad"}.ieti-actividad.json`,
       filters: [{ name: "Paquete Ieti-db", extensions: ["json"] }],
     });
     if (typeof path !== "string") return;
     try {
       await api.saveLearningFile(path, JSON.stringify(item, null, 2));
-      notify("Paquete de actividad exportado. No contiene filas de la base de datos.", "success");
+      notify(t("Paquete de actividad exportado. No contiene filas de la base de datos."), "success");
     } catch (error) { notify(errorText(error), "error"); }
   };
 
   const importFile = async () => {
     const path = await open({
-      title: "Importar actividad o evidencia de Ieti-db",
+      title: t("Importar actividad o evidencia de Ieti-db"),
       multiple: false,
       directory: false,
       filters: [{ name: "Archivos educativos Ieti-db", extensions: ["json"] }],
@@ -168,12 +169,12 @@ export function TeacherMode({ onClose, onActivityChanged }: {
         selectActivity(parsed);
         onActivityChanged({ title: parsed.title, objective: parsed.objective, instructions: parsed.instructions });
         setEvidence(null);
-        notify("Actividad importada y guardada en esta base de datos.", "success");
+        notify(t("Actividad importada y guardada en esta base de datos."), "success");
       } else if (isEvidence(parsed)) {
         setEvidence(parsed);
-        notify("Evidencia importada para revisión local.", "success");
+        notify(t("Evidencia importada para revisión local."), "success");
       } else {
-        throw new Error("El archivo no es un paquete de actividad ni una evidencia compatible de Ieti-db.");
+        throw new Error(t("El archivo no es un paquete de actividad ni una evidencia compatible de Ieti-db."));
       }
     } catch (error) {
       notify(errorText(error), "error");
@@ -215,13 +216,13 @@ export function TeacherMode({ onClose, onActivityChanged }: {
       `}</style>
       <div className="teacher-wrap">
         <header className="teacher-head">
-          <div><h1>Modo docente</h1><p>Prepara fichas y revisa evidencias locales, sin enviar datos a ningún servicio.</p></div>
-          <button className="btn" onClick={onClose}>Volver a Aprender</button>
+          <div><h1>{t("Modo docente")}</h1><p>{t("Prepara fichas y revisa evidencias locales, sin enviar datos a ningún servicio.")}</p></div>
+          <button className="btn" onClick={onClose}>{t("Volver a Aprender")}</button>
         </header>
         <div className="teacher-layout">
           <section className="teacher-panel">
-            <h2>Actividades guardadas</h2>
-            {loading ? <p className="teacher-note">Cargando…</p> : activities.length === 0 ? <p className="teacher-note">Aún no hay actividades guardadas.</p> : (
+            <h2>{t("Actividades guardadas")}</h2>
+            {loading ? <p className="teacher-note">{t("Cargando…")}</p> : activities.length === 0 ? <p className="teacher-note">{t("Aún no hay actividades guardadas.")}</p> : (
               <div className="teacher-activities">
                 {activities.map((activity) => (
                   <button key={activity.id} className={`teacher-activity ${selectedId === activity.id ? "active" : ""}`} onClick={() => selectActivity(activity)}>
@@ -231,28 +232,28 @@ export function TeacherMode({ onClose, onActivityChanged }: {
               </div>
             )}
             <div className="teacher-actions">
-              <button className="btn btn-sm" onClick={newActivity}>Nueva actividad</button>
-              <button className="btn btn-sm" onClick={importFile} disabled={busy}>Importar JSON</button>
+              <button className="btn btn-sm" onClick={newActivity}>{t("Nueva actividad")}</button>
+              <button className="btn btn-sm" onClick={importFile} disabled={busy}>{t("Importar JSON")}</button>
             </div>
             {evidence && (
               <div className="teacher-evidence" aria-live="polite">
-                <strong>Evidencia importada</strong>
-                <p className="teacher-note">Cuestionarios: {evidence.quizzesCompleted} de {evidence.quizzesTotal}. Práctica SQL: {evidence.practiceCompleted ? "superada" : "pendiente"}.</p>
-                <p className="teacher-note">Fecha de exportación: {new Date(evidence.createdAt).toLocaleString("es-ES")}</p>
-                <p className="teacher-note">El archivo no incluye nombre, ruta de base de datos, respuestas ni filas.</p>
+                <strong>{t("Evidencia importada")}</strong>
+                <p className="teacher-note">{t("Cuestionarios:")} {evidence.quizzesCompleted.toLocaleString(numberLocale())} {t("de")} {evidence.quizzesTotal.toLocaleString(numberLocale())}{t(". Práctica SQL:")} {evidence.practiceCompleted ? t("superada") : t("pendiente")}.</p>
+                <p className="teacher-note">{t("Fecha de exportación:")} {new Date(evidence.createdAt).toLocaleString(numberLocale())}</p>
+                <p className="teacher-note">{t("El archivo no incluye nombre, ruta de base de datos, respuestas ni filas.")}</p>
               </div>
             )}
           </section>
           <section className="teacher-panel">
-            <h2>Diseñar ficha didáctica</h2>
-            <label className="teacher-field"><span>Título</span><input className="input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="p. ej. Consulta de notas por ciclo" /></label>
-            <label className="teacher-field"><span>Objetivo</span><input className="input" value={objective} onChange={(event) => setObjective(event.target.value)} placeholder="Qué debe aprender el grupo" /></label>
-            <label className="teacher-field"><span>Instrucciones</span><textarea className="input teacher-tall" value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder="Pasos y recursos necesarios" /></label>
-            <label className="teacher-field"><span>Criterios de evaluación (opcional)</span><textarea className="input" value={rubric} onChange={(event) => setRubric(event.target.value)} placeholder="Rúbrica, requisitos o criterios observables" /></label>
-            <p className="teacher-note">La actividad se guarda como metadata de esta base. Al exportarla, solo se incluyen las instrucciones y la rúbrica; no se adjuntan tablas, filas ni datos personales.</p>
+            <h2>{t("Diseñar ficha didáctica")}</h2>
+            <label className="teacher-field"><span>{t("Título")}</span><input className="input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t("p. ej. Consulta de notas por ciclo")} /></label>
+            <label className="teacher-field"><span>{t("Objetivo")}</span><input className="input" value={objective} onChange={(event) => setObjective(event.target.value)} placeholder={t("Qué debe aprender el grupo")} /></label>
+            <label className="teacher-field"><span>{t("Instrucciones")}</span><textarea className="input teacher-tall" value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder={t("Pasos y recursos necesarios")} /></label>
+            <label className="teacher-field"><span>{t("Criterios de evaluación (opcional)")}</span><textarea className="input" value={rubric} onChange={(event) => setRubric(event.target.value)} placeholder={t("Rúbrica, requisitos o criterios observables")} /></label>
+            <p className="teacher-note">{t("La actividad se guarda como metadata de esta base. Al exportarla, solo se incluyen las instrucciones y la rúbrica; no se adjuntan tablas, filas ni datos personales.")}</p>
             <div className="teacher-actions">
-              <button className="btn btn-primary" onClick={saveActivity} disabled={busy}>{busy ? "Guardando…" : "Guardar actividad"}</button>
-              <button className="btn" onClick={exportActivity}>Exportar ficha JSON</button>
+              <button className="btn btn-primary" onClick={saveActivity} disabled={busy}>{busy ? t("Guardando…") : t("Guardar actividad")}</button>
+              <button className="btn" onClick={exportActivity}>{t("Exportar ficha JSON")}</button>
             </div>
           </section>
         </div>

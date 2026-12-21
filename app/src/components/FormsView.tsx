@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../api";
 import { notify } from "../toast";
@@ -279,7 +280,7 @@ export function FormsView({ db }: FormsViewProps) {
     try {
       await formsApi.setMetadata(METADATA_KEY, forms);
       setDirty(false);
-      notify("Configuración de formularios guardada", "success");
+      notify(t("Configuración de formularios guardada"), "success");
     } catch (error) {
       notify(`No se pudo guardar la configuración: ${errorText(error)}`, "error");
     } finally {
@@ -300,7 +301,7 @@ export function FormsView({ db }: FormsViewProps) {
     setCurrentIndex(-1);
     setValues({});
     setDirty(true);
-    notify("Formulario creado", "success");
+    notify(t("Formulario creado"), "success");
   };
 
   const beginRecord = (index: number) => {
@@ -372,7 +373,7 @@ export function FormsView({ db }: FormsViewProps) {
           if (insertedIndex >= 0) beginRecord(insertedIndex);
           else if (refreshed.rows.length) beginRecord(0);
         }
-        notify("Registro guardado", "success");
+        notify(t("Registro guardado"), "success");
       } else {
         const rowId = rowsResult?.rowIds?.[currentIndex];
         if (rowId == null || !rowIdsAvailable) {
@@ -386,7 +387,7 @@ export function FormsView({ db }: FormsViewProps) {
         const selected = currentIndex;
         const refreshed = await loadRows();
         if (refreshed?.rows[selected]) beginRecord(selected);
-        notify("Cambios guardados", "success");
+        notify(t("Cambios guardados"), "success");
       }
     } catch (error) {
       notify(errorText(error), "error");
@@ -402,30 +403,30 @@ export function FormsView({ db }: FormsViewProps) {
       <div className="content-head">
         <div className="content-title">
           <IconEdit />
-          <span className="content-name">Formularios</span>
-          <span className="badge">para aprender</span>
+          <span className="content-name">{t("Formularios")}</span>
+          <span className="badge">{t("para aprender")}</span>
         </div>
         <div className="tabs">
-          <button className="tab tab-active" type="button">Diseñar y rellenar</button>
+          <button className="tab tab-active" type="button">{t("Diseñar y rellenar")}</button>
         </div>
       </div>
 
       {tables.length === 0 ? (
         <div className="loading">
-          <strong>No hay tablas todavía</strong>
-          <span className="muted">Crea una tabla para empezar a diseñar formularios.</span>
+          <strong>{t("No hay tablas todavía")}</strong>
+          <span className="muted">{t("Crea una tabla para empezar a diseñar formularios.")}</span>
         </div>
       ) : (
         <div className="structure-scroll" style={{ gap: 14 }}>
           <div className="panel" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <label className="field" style={{ margin: 0, minWidth: 190, flex: "0 1 240px" }}>
-              <span>1. Elige una tabla</span>
+              <span>{t("1. Elige una tabla")}</span>
               <select className="select" value={selectedTable} onChange={(event) => setSelectedTable(event.target.value)}>
                 {tables.map((table) => <option key={table.name} value={table.name}>{table.name}</option>)}
               </select>
             </label>
             <label className="field" style={{ margin: 0, minWidth: 190, flex: "0 1 260px" }}>
-              <span>Formulario</span>
+              <span>{t("Formulario")}</span>
               <select
                 className="select"
                 value={activeForm?.id ?? ""}
@@ -439,28 +440,28 @@ export function FormsView({ db }: FormsViewProps) {
               </select>
             </label>
             <div style={{ display: "flex", gap: 8, marginLeft: "auto", alignItems: "center" }}>
-              <button className="btn btn-sm" type="button" onClick={createForm}><IconPlus /> Crear formulario</button>
+              <button className="btn btn-sm" type="button" onClick={createForm}><IconPlus /> {t("Crear formulario")}</button>
               <button className="btn btn-sm btn-primary" type="button" disabled={!dirty || savingConfig} onClick={saveMetadata}>
-                {savingConfig ? <IconSpinner /> : null} {savingConfig ? "Guardando…" : "Guardar diseño"}
+                {savingConfig ? <IconSpinner /> : null} {savingConfig ? t("Guardando…") : t("Guardar diseño")}
               </button>
             </div>
           </div>
 
           {!activeForm ? (
-            <div className="panel muted">Cargando la configuración del formulario…</div>
+            <div className="panel muted">{t("Cargando la configuración del formulario…")}</div>
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 0.95fr) minmax(320px, 1.05fr)", gap: 14, alignItems: "start" }}>
               <section className="panel" style={{ minWidth: 0 }}>
                 <div className="panel-head">
-                  <h3>2. Diseña el formulario</h3>
-                  <span className="badge">{activeFields.filter((field) => field.enabled).length} campos</span>
+                  <h3>{t("2. Diseña el formulario")}</h3>
+                  <span className="badge">{activeFields.filter((field) => field.enabled).length} {t("campos")}</span>
                 </div>
                 <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
-                  Cambia el nombre y arrastra los campos para ordenarlos. Desmarca los que no quieras mostrar.
+                  {t("Cambia el nombre y arrastra los campos para ordenarlos. Desmarca los que no quieras mostrar.")}
                 </p>
                 <label className="field">
-                  <span>Nombre del formulario</span>
-                  <input className="input" value={activeForm.title} onChange={(event) => renameForm(event.target.value)} placeholder="p. ej. Ficha del alumno" />
+                  <span>{t("Nombre del formulario")}</span>
+                  <input className="input" value={activeForm.title} onChange={(event) => renameForm(event.target.value)} placeholder={t("p. ej. Ficha del alumno")} />
                 </label>
                 <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                   {activeFields.map((field, index) => {
@@ -487,61 +488,61 @@ export function FormsView({ db }: FormsViewProps) {
                           opacity: dragIndex === index ? 0.65 : 1,
                         }}
                       >
-                        <span aria-label="Arrastrar para ordenar" title="Arrastra para cambiar el orden" style={{ cursor: "grab", color: "var(--faint)", userSelect: "none" }}>⠿</span>
-                        <input type="checkbox" checked={field.enabled} disabled={Boolean(primaryKey && !generatedKey)} aria-label={`Mostrar ${field.name}`} onChange={(event) => updateActiveForm((form) => ({
+                        <span aria-label={t("Arrastrar para ordenar")} title={t("Arrastra para cambiar el orden")} style={{ cursor: "grab", color: "var(--faint)", userSelect: "none" }}>⠿</span>
+                        <input type="checkbox" checked={field.enabled} disabled={Boolean(primaryKey && !generatedKey)} aria-label={t("Show {field}", { field: field.name })} onChange={(event) => updateActiveForm((form) => ({
                           ...form,
                           fields: form.fields.map((item) => item.name === field.name ? { ...item, enabled: event.target.checked } : item),
                         }))} />
                         <span className="mono" title={field.name} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{field.name}</span>
                         <input
                           className="input"
-                          aria-label={`Etiqueta para ${field.name}`}
+                          aria-label={t("Label for {field}", { field: field.name })}
                           value={field.label}
                           onChange={(event) => updateActiveForm((form) => ({
                             ...form,
                             fields: form.fields.map((item) => item.name === field.name ? { ...item, label: event.target.value } : item),
                           }))}
-                          placeholder="Etiqueta"
+                          placeholder={t("Etiqueta")}
                         />
-                        {primaryKey ? <span className="badge badge-accent" title={generatedKey ? "La base de datos asigna esta clave automáticamente" : "Esta clave se debe introducir al crear un registro"}>{generatedKey ? "PK · automática" : "PK · obligatoria"}</span> : <span className="badge">{column?.type || "ANY"}</span>}
+                        {primaryKey ? <span className="badge badge-accent" title={generatedKey ? t("The database assigns this key automatically") : t("Enter this key when creating a record")}>{generatedKey ? t("PK · automática") : t("PK · obligatoria")}</span> : <span className="badge">{column?.type || "ANY"}</span>}
                       </div>
                     );
                   })}
-                  {activeFields.length === 0 && <p className="hint">Esta tabla no tiene campos. Actualiza la vista o revisa su estructura.</p>}
+                  {activeFields.length === 0 && <p className="hint">{t("Esta tabla no tiene campos. Actualiza la vista o revisa su estructura.")}</p>}
                 </div>
               </section>
 
               <section className="panel" style={{ minWidth: 0 }}>
                 <div className="panel-head" style={{ gap: 8, flexWrap: "wrap" }}>
-                  <h3>3. Prueba el formulario</h3>
+                  <h3>{t("3. Prueba el formulario")}</h3>
                   <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
-                    <button className="icon-btn icon-btn-sm" type="button" title="Registro anterior" disabled={isNew || currentIndex <= 0} onClick={() => beginRecord(currentIndex - 1)}><IconChevronLeft /></button>
+                    <button className="icon-btn icon-btn-sm" type="button" title={t("Registro anterior")} disabled={isNew || currentIndex <= 0} onClick={() => beginRecord(currentIndex - 1)}><IconChevronLeft /></button>
                     <span className="pager-page" style={{ minWidth: 82, fontSize: 12 }}>
-                      {isNew ? "Nuevo" : `${currentIndex + 1} / ${totalLoaded}`}
+                      {isNew ? t("Nuevo") : `${(currentIndex + 1).toLocaleString(numberLocale())} / ${totalLoaded.toLocaleString(numberLocale())}`}
                     </span>
-                    <button className="icon-btn icon-btn-sm" type="button" title="Registro siguiente" disabled={isNew || currentIndex >= totalLoaded - 1} onClick={() => beginRecord(currentIndex + 1)}><IconChevronRight /></button>
+                    <button className="icon-btn icon-btn-sm" type="button" title={t("Registro siguiente")} disabled={isNew || currentIndex >= totalLoaded - 1} onClick={() => beginRecord(currentIndex + 1)}><IconChevronRight /></button>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
-                  <button className={`btn btn-sm ${isNew ? "btn-primary" : ""}`} type="button" onClick={startNew}><IconPlus /> Nuevo registro</button>
+                  <button className={`btn btn-sm ${isNew ? "btn-primary" : ""}`} type="button" onClick={startNew}><IconPlus /> {t("Nuevo registro")}</button>
                   {isNew && totalLoaded > 0 && (
-                    <button className="btn btn-sm" type="button" onClick={() => beginRecord(0)}>Cargar primer registro</button>
+                    <button className="btn btn-sm" type="button" onClick={() => beginRecord(0)}>{t("Cargar primer registro")}</button>
                   )}
-                  <button className="icon-btn icon-btn-sm" type="button" title="Volver a cargar registros" disabled={loading} onClick={() => {
+                  <button className="icon-btn icon-btn-sm" type="button" title={t("Volver a cargar registros")} disabled={loading} onClick={() => {
                     setLoading(true);
                     void loadRows().catch((error: unknown) => notify(errorText(error), "error")).finally(() => setLoading(false));
                   }}>{loading ? <IconSpinner /> : <IconRefresh />}</button>
-                  <span className="hint" style={{ margin: 0 }}>{totalLoaded} registro(s) cargados{rowsResult?.truncated ? ` · se muestran hasta ${ROW_LIMIT}` : ""}</span>
+                  <span className="hint" style={{ margin: 0 }}>{totalLoaded.toLocaleString(numberLocale())} {t("registro(s) cargados")}{rowsResult?.truncated ? t(" · showing up to {limit}", { limit: ROW_LIMIT.toLocaleString(numberLocale()) }) : ""}</span>
                 </div>
 
                 {!rowIdsAvailable && !isNew && (
                   <div className="badge badge-warn" style={{ display: "flex", whiteSpace: "normal", padding: "8px 10px", marginBottom: 12 }}>
-                    Esta tabla no ofrece un identificador de fila. Puedes recorrer los datos, pero no guardar cambios en registros existentes.
+                    {t("Esta tabla no ofrece un identificador de fila. Puedes recorrer los datos, pero no guardar cambios en registros existentes.")}
                   </div>
                 )}
 
                 {loading && !rowsResult ? (
-                  <div className="loading" style={{ minHeight: 180 }}><IconSpinner /><span style={{ fontSize: 13 }}>Cargando registros…</span></div>
+                  <div className="loading" style={{ minHeight: 180 }}><IconSpinner /><span style={{ fontSize: 13 }}>{t("Cargando registros…")}</span></div>
                 ) : (
                   <form onSubmit={(event) => { event.preventDefault(); void saveRecord(); }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
@@ -559,9 +560,9 @@ export function FormsView({ db }: FormsViewProps) {
                         return (
                           <label className="field" key={field.name} style={{ marginBottom: 0 }}>
                             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                              {field.label || field.name}{column.notnull ? <b style={{ color: "var(--danger)" }} title="Obligatorio">*</b> : null}
-                              <span className="hint" style={{ margin: 0 }}>{column.type || "ANY"}{primaryKey ? generatedKey ? " · clave automática" : " · clave primaria requerida" : ""}</span>
-                              {foreignKey && <span className="badge" title="Este campo enlaza con otra tabla">→ {foreignKey.table}</span>}
+                              {field.label || field.name}{column.notnull ? <b style={{ color: "var(--danger)" }} title={t("Obligatorio")}>*</b> : null}
+                              <span className="hint" style={{ margin: 0 }}>{column.type || "ANY"}{primaryKey ? generatedKey ? t(" · clave automática") : t(" · clave primaria requerida") : ""}</span>
+                              {foreignKey && <span className="badge" title={t("Este campo enlaza con otra tabla")}>→ {foreignKey.table}</span>}
                             </span>
                             {foreignKey ? (
                               <select
@@ -571,9 +572,9 @@ export function FormsView({ db }: FormsViewProps) {
                                 required={column.notnull}
                                 onChange={(event) => setValues((previous) => ({ ...previous, [field.name]: event.target.value }))}
                               >
-                                <option value="">{column.notnull ? "Selecciona un registro…" : "Sin relación (NULL)"}</option>
+                                <option value="">{column.notnull ? t("Selecciona un registro…") : t("Sin relación (NULL)")}</option>
                                 {currentValue && !options.some((option) => option.value === currentValue) && (
-                                  <option value={currentValue}>{currentValue} · registro no encontrado</option>
+                                  <option value={currentValue}>{currentValue} {t("· registro no encontrado")}</option>
                                 )}
                                 {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                               </select>
@@ -584,9 +585,9 @@ export function FormsView({ db }: FormsViewProps) {
                                 disabled={readOnly}
                                 onChange={(event) => setValues((previous) => ({ ...previous, [field.name]: event.target.value }))}
                               >
-                                {!column.notnull && <option value="">Sin valor (NULL)</option>}
-                                <option value="true">Sí</option>
-                                <option value="false">No</option>
+                                {!column.notnull && <option value="">{t("Sin valor (NULL)")}</option>}
+                                <option value="true">{t("Sí")}</option>
+                                <option value="false">{t("No")}</option>
                               </select>
                             ) : (
                               <input
@@ -596,33 +597,33 @@ export function FormsView({ db }: FormsViewProps) {
                                 value={values[field.name] ?? ""}
                                 readOnly={readOnly || isBlobField}
                                 disabled={readOnly}
-                                placeholder={generatedKey && isNew ? "Lo asigna la base de datos" : isBlobField ? "Contenido binario; solo lectura" : column.defaultValue ? `Por defecto: ${column.defaultValue}` : "Escribe aquí…"}
+                                placeholder={generatedKey && isNew ? t("Lo asigna la base de datos") : isBlobField ? t("Contenido binario; solo lectura") : column.defaultValue ? t("Por defecto: {value}", { value: column.defaultValue }) : t("Escribe aquí…")}
                                 onChange={(event) => setValues((previous) => ({ ...previous, [field.name]: event.target.value }))}
                               />
                             )}
                           </label>
                         );
                       })}
-                      {activeFields.every((field) => !field.enabled) && <p className="hint">Activa al menos un campo para ver el formulario.</p>}
+                      {activeFields.every((field) => !field.enabled) && <p className="hint">{t("Activa al menos un campo para ver el formulario.")}</p>}
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
                       <button className="btn btn-primary" type="submit" disabled={savingRecord || (!isNew && !rowIdsAvailable)}>
-                        {savingRecord ? <IconSpinner /> : null}{savingRecord ? "Guardando…" : isNew ? "Guardar registro" : "Guardar cambios"}
+                        {savingRecord ? <IconSpinner /> : null}{savingRecord ? t("Guardando…") : isNew ? t("Guardar registro") : t("Guardar cambios")}
                       </button>
-                      {!isNew && !rowIdsAvailable && <span className="hint" style={{ margin: 0 }}>No se puede editar este registro.</span>}
+                      {!isNew && !rowIdsAvailable && <span className="hint" style={{ margin: 0 }}>{t("No se puede editar este registro.")}</span>}
                     </div>
                   </form>
                 )}
 
                 {!loading && rowsResult?.rows.length === 0 && !isNew && (
-                  <p className="hint" style={{ marginTop: 12 }}>Aún no hay registros. Pulsa «Nuevo registro» para añadir el primero.</p>
+                  <p className="hint" style={{ marginTop: 12 }}>{t("Aún no hay registros. Pulsa «Nuevo registro» para añadir el primero.")}</p>
                 )}
               </section>
             </div>
           )}
           <p className="hint" style={{ textAlign: "center" }}>
-            Consejo: el diseño se guarda en la metadata de esta base de datos. Los campos marcados PK se completan con la base de datos y no se pueden cambiar aquí.
+            {t("Consejo: el diseño se guarda en la metadata de esta base de datos. Los campos marcados PK se completan con la base de datos y no se pueden cambiar aquí.")}
           </p>
         </div>
       )}

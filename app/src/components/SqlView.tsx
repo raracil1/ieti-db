@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useState } from "react";
 import { api, errorText } from "../api";
 import type { DatabaseInfo, QueryResult } from "../types";
@@ -33,7 +34,7 @@ function educationalSqlError(message: string): string {
   else if (lower.includes("ambiguous column")) hint = "El campo existe en varias tablas; antepón el nombre o alias de la tabla, por ejemplo alumnos.nombre.";
   else if (lower.includes("datatype mismatch")) hint = "El valor no es compatible con el tipo de campo. Revisa TEXT, INTEGER, REAL o BLOB.";
   else if (lower.includes("database is locked")) hint = "Otra operación mantiene la base ocupada. Espera un momento y vuelve a intentarlo.";
-  return `${message}\n\nPista: ${hint}`;
+  return `${message}\n\n${t("Pista")}: ${t(hint)}`;
 }
 
 function mayBeDestructive(sql: string): boolean {
@@ -80,18 +81,18 @@ export function SqlView({ db, onMutated }: SqlViewProps) {
     <div className="sql-view">
       <div className="sql-toolbar">
         <IconSql className="muted" />
-        <span className="sql-title">Editor SQL</span>
-        <span className="sql-hint">Ctrl+Enter para ejecutar</span>
+        <span className="sql-title">{t("Editor SQL")}</span>
+        <span className="sql-hint">{t("Ctrl+Enter para ejecutar")}</span>
         <div className="toolbar-right">
-          <button className={`btn btn-sm ${showBuilder ? "btn-primary" : ""}`} onClick={() => setShowBuilder((shown) => !shown)} aria-expanded={showBuilder}>Constructor visual</button>
+          <button className={`btn btn-sm ${showBuilder ? "btn-primary" : ""}`} onClick={() => setShowBuilder((shown) => !shown)} aria-expanded={showBuilder}>{t("Constructor visual")}</button>
           {EXAMPLES.map((ex) => (
             <button key={ex.label} className="btn btn-sm" onClick={() => setSql(ex.sql)}>
-              {ex.label}
+              {t(ex.label)}
             </button>
           ))}
           <button className="btn btn-primary btn-sm" onClick={run} disabled={busy || !sql.trim()}>
             {busy ? <IconSpinner /> : null}
-            Ejecutar
+            {t("Ejecutar")}
           </button>
         </div>
       </div>
@@ -117,19 +118,19 @@ export function SqlView({ db, onMutated }: SqlViewProps) {
           <span>
             {result.isSelect ? (
               <>
-                {result.rows.length.toLocaleString("es-ES")} fila(s)
-                {result.truncated && " (límite de 5000)"}
+                {result.rows.length.toLocaleString(numberLocale())} {t("fila(s)")}
+                {result.truncated && t(" (row limit reached)")}
               </>
             ) : (
               <>
-                {result.changes.toLocaleString("es-ES")} fila(s) afectadas · último id{" "}
+                {result.changes.toLocaleString(numberLocale())} {t("fila(s) afectadas · último id")} {" "}
                 {result.lastInsertRowid}
               </>
             )}{" "}
-            · {result.elapsedMs.toFixed(1)} ms
+            · {result.elapsedMs.toFixed(1)} {t("ms")}
           </span>
         )}
-        {!error && !result && <span className="muted">Escribe una consulta y pulsa Ejecutar.</span>}
+        {!error && !result && <span className="muted">{t("Escribe una consulta y pulsa Ejecutar.")}</span>}
       </div>
 
       {result?.isSelect && (
@@ -163,8 +164,8 @@ export function SqlView({ db, onMutated }: SqlViewProps) {
       )}
       {pendingSql && (
         <ConfirmDialog
-          title="Confirmar cambio SQL"
-          message={<>La consulta contiene una operación que puede modificar o eliminar datos o estructura. Revisa el SQL antes de continuar:<pre className="sql-block">{pendingSql.length > 1200 ? `${pendingSql.slice(0, 1200)}…` : pendingSql}</pre><strong>Esta acción no tiene deshacer automático.</strong> Si es una base importante, guarda antes una copia desde «Copia».</>}
+          title={t("Confirmar cambio SQL")}
+          message={<>{t("La consulta contiene una operación que puede modificar o eliminar datos o estructura. Revisa el SQL antes de continuar:")}<pre className="sql-block">{pendingSql.length > 1200 ? `${pendingSql.slice(0, 1200)}…` : pendingSql}</pre><strong>{t("Esta acción no tiene deshacer automático.")}</strong> {t("Si es una base importante, guarda antes una copia desde «Copia».")}</>}
           confirmLabel="Ejecutar SQL"
           danger
           onCancel={() => setPendingSql(null)}

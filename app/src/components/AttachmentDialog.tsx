@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, errorText } from "../api";
@@ -38,11 +39,11 @@ export function AttachmentDialog({ table, rowId, columns, onClose, onChanged }: 
 
   const importFile = async () => {
     try {
-      const path = await open({ title: `Adjuntar archivo a «${column.name}»`, multiple: false, directory: false });
+      const path = await open({ title: t("Attach file to “{column}”", { column: column.name }), multiple: false, directory: false });
       if (typeof path !== "string") return;
       setBusy(true);
       const bytes = await api.importBlob(table, column.name, rowId, path);
-      notify(`Adjunto guardado (${formatNumber(bytes)} bytes)`, "success");
+      notify(t("Attachment saved ({bytes} bytes)", { bytes: formatNumber(bytes) }), "success");
       await onChanged();
       onClose();
     } catch (error) {
@@ -55,13 +56,13 @@ export function AttachmentDialog({ table, rowId, columns, onClose, onChanged }: 
   const exportFile = async () => {
     try {
       const path = await save({
-        title: `Guardar adjunto de «${column.name}»`,
+        title: t("Save attachment from “{column}”", { column: column.name }),
         defaultPath: `${safeName(table)}-${safeName(column.name)}-${String(rowId)}.bin`,
       });
       if (!path) return;
       setBusy(true);
       const bytes = await api.exportBlob(table, column.name, rowId, path);
-      notify(`Adjunto exportado (${formatNumber(bytes)} bytes)`, "success");
+      notify(t("Attachment exported ({bytes} bytes)", { bytes: formatNumber(bytes) }), "success");
     } catch (error) {
       notify(errorText(error), "error");
     } finally {
@@ -71,11 +72,11 @@ export function AttachmentDialog({ table, rowId, columns, onClose, onChanged }: 
 
   const saveReference = async () => {
     try {
-      const path = await open({ title: `Vincular fichero en «${column.name}»`, multiple: false, directory: false });
+      const path = await open({ title: t("Link file in “{column}”", { column: column.name }), multiple: false, directory: false });
       if (typeof path !== "string") return;
       setBusy(true);
       await api.updateCell(table, rowId, column.name, path);
-      notify("Ruta local guardada en la celda", "success");
+      notify(t("Ruta local guardada en la celda"), "success");
       await onChanged();
       onClose();
     } catch (error) {
@@ -99,53 +100,55 @@ export function AttachmentDialog({ table, rowId, columns, onClose, onChanged }: 
 
   return (
     <Modal
-      title="Adjuntos y referencias"
+      title={t("Adjuntos y referencias")}
       onClose={busy ? () => undefined : onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose} disabled={busy}>Cerrar</button>
+          <button className="btn" onClick={onClose} disabled={busy}>{t("Cerrar")}</button>
           {blobColumn ? (
             <>
-              <button className="btn" onClick={exportFile} disabled={busy || !hasBlob}>Guardar como…</button>
+              <button className="btn" onClick={exportFile} disabled={busy || !hasBlob}>{t("Guardar como…")}</button>
               <button className="btn btn-primary" onClick={importFile} disabled={busy}>
-                {hasBlob ? "Reemplazar con archivo…" : "Adjuntar archivo…"}
+                {hasBlob ? t("Replace with file…") : t("Attach file…")}
               </button>
             </>
           ) : (
             <>
-              <button className="btn" onClick={openReference} disabled={busy || !referencePath}>Abrir vínculo</button>
-              <button className="btn btn-primary" onClick={saveReference} disabled={busy}>Elegir fichero…</button>
+              <button className="btn" onClick={openReference} disabled={busy || !referencePath}>{t("Abrir vínculo")}</button>
+              <button className="btn btn-primary" onClick={saveReference} disabled={busy}>{t("Elegir fichero…")}</button>
             </>
           )}
         </>
       }
     >
       <label className="field">
-        <span>Campo</span>
+        <span>{t("Campo")}</span>
         <select className="input" value={column.name} onChange={(event) => setColumnName(event.target.value)} disabled={busy}>
           {columns.map((candidate) => (
             <option key={candidate.name} value={candidate.name}>
-              {candidate.name} · {candidate.type || (candidate.type.toUpperCase().includes("BLOB") ? "BLOB" : "texto")}
+              {candidate.name} · {candidate.type || (candidate.type.toUpperCase().includes("BLOB") ? "BLOB" : t("text"))}
             </option>
           ))}
         </select>
       </label>
       <div className="attachment-status">
-        <strong>Registro seleccionado:</strong> {String(rowId)}
+        <strong>{t("Registro seleccionado:")}</strong> {String(rowId)}
         <br />
-        <strong>Contenido:</strong>{" "}
+        <strong>{t("Contenido:")}</strong>{" "}
         {blobColumn
           ? hasBlob
-            ? `BLOB · ${formatNumber(blobValue.length)} bytes`
-            : "sin adjunto (NULL)"
-          : referencePath || "sin ruta guardada"}
+            ? t("BLOB · {bytes} bytes", { bytes: formatNumber(blobValue.length) })
+            : t("no attachment (NULL)")
+          : referencePath || t("no saved path")}
       </div>
       <p className="modal-text">
         {blobColumn
-          ? `El archivo se copia dentro de la base de datos SQLite. Límite: 100 MiB por archivo.${hasBlob ? " Al adjuntar otro, se reemplazará el contenido actual." : ""}`
-          : "La ruta absoluta se guarda en este campo de texto; el archivo permanece fuera de la base de datos y no se incluirá en sus copias de seguridad."}
+          ? hasBlob
+            ? t("The file is copied into the SQLite database. Limit: 100 MiB per file. Attaching another file will replace the current content.")
+            : t("The file is copied into the SQLite database. Limit: 100 MiB per file.")
+          : t("The absolute path is saved in this text field; the file stays outside the database and will not be included in its backups.")}
       </p>
-      {busy && <p className="modal-text">Procesando…</p>}
+      {busy && <p className="modal-text">{t("Procesando…")}</p>}
     </Modal>
   );
 }

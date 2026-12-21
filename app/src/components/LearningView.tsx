@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { api, errorText } from "../api";
@@ -247,13 +248,13 @@ export function LearningView({ db, onSelect, practiceActive = false, onStartPrac
     else if (target === "reports") onSelect({ kind: "reports" });
     else if (target === "sql") onSelect({ kind: "sql" });
     else if (firstTable) onSelect({ kind: "table", name: firstTable.name, tab: lesson.targetTab ?? "data" });
-    else notify("Crea o abre una tabla para practicar este paso.", "error");
+    else notify(t("Crea o abre una tabla para practicar este paso."), "error");
   };
 
   const checkAnswer = async (lesson: Lesson) => {
     const answer = answers[lesson.id];
     if (!answer) {
-      notify("Selecciona una respuesta antes de comprobar.", "error");
+      notify(t("Selecciona una respuesta antes de comprobar."), "error");
       return;
     }
     if (answer !== lesson.answer) {
@@ -302,7 +303,7 @@ export function LearningView({ db, onSelect, practiceActive = false, onStartPrac
       setPracticeRun(null);
       setPracticeError(null);
       setHintLevel(0);
-      notify("La base temporal de ejercicios se ha reiniciado.", "success");
+      notify(t("La base temporal de ejercicios se ha reiniciado."), "success");
     } catch (error) {
       notify(errorText(error), "error");
     } finally {
@@ -321,13 +322,13 @@ export function LearningView({ db, onSelect, practiceActive = false, onStartPrac
     };
     try {
       const path = await save({
-        title: "Exportar evidencia de aprendizaje",
+        title: t("Exportar evidencia de aprendizaje"),
         defaultPath: "ieti-db-evidencia.json",
         filters: [{ name: "Evidencia educativa Ieti-db", extensions: ["json"] }],
       });
       if (typeof path !== "string") return;
       await api.saveLearningFile(path, JSON.stringify(evidence, null, 2));
-      notify("Evidencia exportada. No incluye nombre, consultas, rutas ni filas de la base.", "success");
+      notify(t("Evidencia exportada. No incluye nombre, consultas, rutas ni filas de la base."), "success");
     } catch (error) { notify(errorText(error), "error"); }
   };
 
@@ -421,75 +422,75 @@ export function LearningView({ db, onSelect, practiceActive = false, onStartPrac
         <header className="learning-hero">
           <div className="learning-hero-row">
             <div>
-              <h1>Aprender bases de datos</h1>
-              <p>Ruta para practicar conceptos de bases de datos, relaciones, formularios, informes y CSV en Ofimática de SMX. Combina retos de conceptos con una consulta SQL evaluada sobre datos ficticios.</p>
+              <h1>{t("Aprender bases de datos")}</h1>
+              <p>{t("Ruta para practicar conceptos de bases de datos, relaciones, formularios, informes y CSV en Ofimática de SMX. Combina retos de conceptos con una consulta SQL evaluada sobre datos ficticios.")}</p>
             </div>
             <div className="learning-tools">
-              <button className="btn btn-sm" onClick={exportEvidence}>Exportar evidencia</button>
+              <button className="btn btn-sm" onClick={exportEvidence}>{t("Exportar evidencia")}</button>
               {!practiceActive && (teacherUnlocked
-                ? <button className="btn btn-sm" onClick={() => setTeacherMode(true)}>Abrir modo docente</button>
+                ? <button className="btn btn-sm" onClick={() => setTeacherMode(true)}>{t("Abrir modo docente")}</button>
                 : teacherAccessConfigured
-                  ? <button className="btn btn-sm" onClick={() => { setTeacherLoginError(null); setTeacherLoginOpen(true); }}>Acceso docente</button>
-                  : <span className="learning-note" role="status">Modo docente bloqueado · solo el administrador puede habilitarlo</span>)}
+                  ? <button className="btn btn-sm" onClick={() => { setTeacherLoginError(null); setTeacherLoginOpen(true); }}>{t("Acceso docente")}</button>
+                  : <span className="learning-note" role="status">{t("Modo docente bloqueado · solo el administrador puede habilitarlo")}</span>)}
             </div>
           </div>
-          <div className="learning-progress" aria-label={`Progreso ${completed.length} de ${LESSONS.length + 1}`}>
+          <div className="learning-progress" aria-label={t("Progreso {completed} de {total}", { completed: completed.length, total: LESSONS.length + 1 })}>
             <div className="learning-track"><span style={{ width: `${percentage}%` }} /></div>
-            <span className="learning-progress-count">{loading ? "Cargando progreso…" : `${completed.length} de ${LESSONS.length + 1} objetivos · ${percentage}%`}</span>
+            <span className="learning-progress-count">{loading ? t("Cargando progreso…") : t("{completed} de {total} objetivos · {percentage}%", { completed: completed.length, total: LESSONS.length + 1, percentage })}</span>
           </div>
         </header>
         {activity && !practiceActive && (
           <section className="learning-assignment">
-            <h2>Actividad asignada: {activity.title}</h2>
-            <p><strong>Objetivo:</strong> {activity.objective}</p>
+            <h2>{t("Actividad asignada:")} {activity.title}</h2>
+            <p><strong>{t("Objetivo:")}</strong> {activity.objective}</p>
             <p>{activity.instructions}</p>
           </section>
         )}
         {!practiceActive ? (
           <section className="learning-practice">
-            <h2>Práctica guiada: filtrar y ordenar alumnado</h2>
-            <p>Inicia un ejercicio SQL con una base en memoria y datos ficticios. La conexión es independiente de la base de datos abierta; las consultas se revierten al evaluarse y puedes cerrar o reiniciar el ejercicio sin afectar tus tablas.</p>
+            <h2>{t("Práctica guiada: filtrar y ordenar alumnado")}</h2>
+            <p>{t("Inicia un ejercicio SQL con una base en memoria y datos ficticios. La conexión es independiente de la base de datos abierta; las consultas se revierten al evaluarse y puedes cerrar o reiniciar el ejercicio sin afectar tus tablas.")}</p>
             <ol className="practice-steps">
-              <li>Selecciona las columnas <code>nombre</code> y <code>nota</code> de <code>alumnos</code>.</li>
-              <li>Filtra el ciclo SMX y las notas iguales o superiores a 8.</li>
-              <li>Ordena la nota de menor a mayor; comprueba que aparecen Hugo y Marcos.</li>
+              <li>{t("Selecciona las columnas")} <code>{t("nombre")}</code> {t("y")} <code>{t("nota")}</code> {t("de")} <code>{t("alumnos")}</code>.</li>
+              <li>{t("Filtra el ciclo SMX y las notas iguales o superiores a 8.")}</li>
+              <li>{t("Ordena la nota de menor a mayor; comprueba que aparecen Hugo y Marcos.")}</li>
             </ol>
             <div className="learning-actions">
-              <button className="btn btn-primary" disabled={loading || !onStartPractice} onClick={() => void onStartPractice?.()}>Iniciar práctica aislada</button>
-              {completed.includes(PRACTICE_COMPLETION_ID) && <span className="learning-feedback correct">Práctica superada anteriormente.</span>}
+              <button className="btn btn-primary" disabled={loading || !onStartPractice} onClick={() => void onStartPractice?.()}>{t("Iniciar práctica aislada")}</button>
+              {completed.includes(PRACTICE_COMPLETION_ID) && <span className="learning-feedback correct">{t("Práctica superada anteriormente.")}</span>}
             </div>
           </section>
         ) : (
           <section className="learning-practice">
             <div className="learning-hero-row">
-              <div><h2>Práctica activa: filtrar y ordenar alumnado</h2><p>Base SQLite temporal en memoria · únicamente se ejecutan consultas SELECT/CTE en este entorno.</p></div>
-              <button className="btn btn-sm" disabled={practiceBusy} onClick={() => void onStopPractice?.()}>Terminar práctica</button>
+              <div><h2>{t("Práctica activa: filtrar y ordenar alumnado")}</h2><p>{t("Base SQLite temporal en memoria · únicamente se ejecutan consultas SELECT/CTE en este entorno.")}</p></div>
+              <button className="btn btn-sm" disabled={practiceBusy} onClick={() => void onStopPractice?.()}>{t("Terminar práctica")}</button>
             </div>
             <ol className="practice-steps">
-              <li>Tabla <code>alumnos(id, nombre, ciclo, nota)</code>, con 5 registros ficticios.</li>
-              <li>Devuelve exactamente <code>nombre</code> y <code>nota</code>.</li>
-              <li>Aplica los dos filtros del enunciado y ordena por nota ascendente.</li>
+              <li>{t("Tabla")} <code>{t("alumnos(id, nombre, ciclo, nota)")}</code>{t(", con 5 registros ficticios.")}</li>
+              <li>{t("Devuelve exactamente")} <code>{t("nombre")}</code> {t("y")} <code>{t("nota")}</code>.</li>
+              <li>{t("Aplica los dos filtros del enunciado y ordena por nota ascendente.")}</li>
             </ol>
-            <label className="field"><span>Consulta SQL</span>
-              <textarea className="input practice-sql" spellCheck={false} value={practiceSql} onChange={(event) => setPracticeSql(event.target.value)} aria-label="Consulta SQL de la práctica" />
+            <label className="field"><span>{t("Consulta SQL")}</span>
+              <textarea className="input practice-sql" spellCheck={false} value={practiceSql} onChange={(event) => setPracticeSql(event.target.value)} aria-label={t("Consulta SQL de la práctica")} />
             </label>
             <div className="learning-actions">
-              <button className="btn btn-primary" disabled={practiceBusy || !practiceSql.trim()} onClick={() => void runPractice()}>{practiceBusy ? "Evaluando…" : "Ejecutar y comprobar"}</button>
-              <button className="btn" disabled={practiceBusy} onClick={() => setHintLevel((level) => Math.min(3, level + 1))}>Pista {hintLevel < 3 ? "siguiente" : "(solución)"}</button>
-              <button className="btn" disabled={practiceBusy} onClick={() => void resetPractice()}>Reiniciar práctica</button>
+              <button className="btn btn-primary" disabled={practiceBusy || !practiceSql.trim()} onClick={() => void runPractice()}>{practiceBusy ? t("Evaluando…") : t("Ejecutar y comprobar")}</button>
+              <button className="btn" disabled={practiceBusy} onClick={() => setHintLevel((level) => Math.min(3, level + 1))}>{t("Pista")} {hintLevel < 3 ? t("siguiente") : t("(solución)")}</button>
+              <button className="btn" disabled={practiceBusy} onClick={() => void resetPractice()}>{t("Reiniciar práctica")}</button>
             </div>
-            {hintLevel > 0 && <div className="practice-hint" role="note"><strong>Pista {hintLevel}:</strong> {hintLevel === 1 ? "WHERE combina condiciones; usa AND para exigir las dos a la vez." : hintLevel === 2 ? "Para ordenar de menor a mayor, añade ORDER BY nota ASC al final." : "Consulta completa: SELECT nombre, nota FROM alumnos WHERE ciclo = 'SMX' AND nota >= 8 ORDER BY nota ASC;"}</div>}
+            {hintLevel > 0 && <div className="practice-hint" role="note"><strong>{t("Pista")} {hintLevel}:</strong> {hintLevel === 1 ? t("WHERE combina condiciones; usa AND para exigir las dos a la vez.") : hintLevel === 2 ? t("Para ordenar de menor a mayor, añade ORDER BY nota ASC al final.") : t("Consulta completa: SELECT nombre, nota FROM alumnos WHERE ciclo = 'SMX' AND nota >= 8 ORDER BY nota ASC;")}</div>}
             {practiceError && <div className="practice-error" role="alert">{practiceError}</div>}
             {practiceRun && (
               <>
                 <div className="practice-criteria" aria-live="polite">
                   {practiceRun.criteria.map((criterion) => <div key={criterion.id} className={`practice-criterion ${criterion.passed ? "pass" : "fail"}`}><strong>{criterion.passed ? "✓" : "○"} {criterion.label}</strong><div className="learning-note">{criterion.detail}</div></div>)}
                 </div>
-                {practiceRun.complete && <p className="learning-feedback correct">¡Objetivo superado! El evaluador compara columnas y filas obtenidas, no el texto exacto de la consulta.</p>}
+                {practiceRun.complete && <p className="learning-feedback correct">{t("¡Objetivo superado! El evaluador compara columnas y filas obtenidas, no el texto exacto de la consulta.")}</p>}
                 {practiceRun.result.isSelect && <div className="practice-result"><table><thead><tr>{practiceRun.result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{practiceRun.result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex}>{cellText(value)}</td>)}</tr>)}</tbody></table></div>}
               </>
             )}
-            <p className="learning-note">Al ejecutar se revierte cualquier cambio de la consulta. Al terminar, la conexión temporal desaparece y sigue intacta la base de datos que tenías abierta.</p>
+            <p className="learning-note">{t("Al ejecutar se revierte cualquier cambio de la consulta. Al terminar, la conexión temporal desaparece y sigue intacta la base de datos que tenías abierta.")}</p>
           </section>
         )}
         <div className="learning-list">
@@ -500,48 +501,48 @@ export function LearningView({ db, onSelect, practiceActive = false, onStartPrac
               <article className={`learning-card ${isDone ? "done" : ""}`} key={lesson.id}>
                 <div className="learning-card-head">
                   <span className="learning-number">{isDone ? "✓" : lesson.number}</span>
-                  <div><h2>{lesson.title}</h2><div className="learning-topic">{lesson.topic}</div></div>
+                  <div><h2>{t(lesson.title)}</h2><div className="learning-topic">{t(lesson.topic)}</div></div>
                 </div>
-                <p className="learning-explanation">{lesson.explanation}</p>
-                <p className="learning-question">{lesson.question}</p>
+                <p className="learning-explanation">{t(lesson.explanation)}</p>
+                <p className="learning-question">{t(lesson.question)}</p>
                 <div className="learning-options">
                   {lesson.options.map((option) => (
                     <label className="learning-option" key={option.value}>
                       <input type="radio" name={`answer-${lesson.id}`} value={option.value} checked={answers[lesson.id] === option.value} onChange={() => { setAnswers((current) => ({ ...current, [lesson.id]: option.value })); setFeedback((current) => { const next = { ...current }; delete next[lesson.id]; return next; }); }} />
-                      <span>{option.label}</span>
+                      <span>{t(option.label)}</span>
                     </label>
                   ))}
                 </div>
                 <div className="learning-actions">
                   <button className="btn btn-primary" disabled={loading || savingLesson === lesson.id} onClick={() => checkAnswer(lesson)}>
-                    {savingLesson === lesson.id ? "Guardando…" : isDone ? "Comprobar de nuevo" : "Comprobar respuesta"}
+                    {savingLesson === lesson.id ? t("Guardando…") : isDone ? t("Comprobar de nuevo") : t("Comprobar respuesta")}
                   </button>
-                  <button className="btn" onClick={() => navigate(lesson)}>{lesson.targetLabel}</button>
-                  {result === "correct" && <span className="learning-feedback correct">{lesson.success}</span>}
-                  {result === "wrong" && <span className="learning-feedback wrong">No todavía. Revisa la explicación y vuelve a intentarlo.</span>}
-                  {isDone && result !== "correct" && <span className="learning-feedback correct">Reto superado y guardado.</span>}
+                  <button className="btn" onClick={() => navigate(lesson)}>{t(lesson.targetLabel)}</button>
+                  {result === "correct" && <span className="learning-feedback correct">{t(lesson.success)}</span>}
+                  {result === "wrong" && <span className="learning-feedback wrong">{t("No todavía. Revisa la explicación y vuelve a intentarlo.")}</span>}
+                  {isDone && result !== "correct" && <span className="learning-feedback correct">{t("Reto superado y guardado.")}</span>}
                 </div>
               </article>
             );
           })}
         </div>
-        <p className="learning-note">El progreso se guarda localmente en la metadata SQLite de esta base (no está cifrada). La evidencia exportada no incluye datos personales ni filas de la base.</p>
+        <p className="learning-note">{t("El progreso se guarda localmente en la metadata SQLite de esta base (no está cifrada). La evidencia exportada no incluye datos personales ni filas de la base.")}</p>
       </div>
       {teacherLoginOpen && (
         <Modal
-          title="Acceso docente"
+          title={t("Acceso docente")}
           onClose={() => { if (!teacherLoginBusy) setTeacherLoginOpen(false); }}
           footer={
             <>
-              <button className="btn" type="button" disabled={teacherLoginBusy} onClick={() => setTeacherLoginOpen(false)}>Cancelar</button>
-              <button className="btn btn-primary" type="submit" form="teacher-login-form" disabled={teacherLoginBusy || !teacherPassword}>Desbloquear</button>
+              <button className="btn" type="button" disabled={teacherLoginBusy} onClick={() => setTeacherLoginOpen(false)}>{t("Cancelar")}</button>
+              <button className="btn btn-primary" type="submit" form="teacher-login-form" disabled={teacherLoginBusy || !teacherPassword}>{t("Desbloquear")}</button>
             </>
           }
         >
           <form id="teacher-login-form" onSubmit={(event) => void unlockTeacher(event)}>
             <label className="field">
-              <span>Contraseña docente</span>
-              <input className="input" type="password" autoComplete="current-password" autoFocus value={teacherPassword} onChange={(event) => setTeacherPassword(event.target.value)} aria-label="Contraseña docente" />
+              <span>{t("Contraseña docente")}</span>
+              <input className="input" type="password" autoComplete="current-password" autoFocus value={teacherPassword} onChange={(event) => setTeacherPassword(event.target.value)} aria-label={t("Contraseña docente")} />
             </label>
             {teacherLoginError && <p className="practice-error" role="alert">{teacherLoginError}</p>}
           </form>

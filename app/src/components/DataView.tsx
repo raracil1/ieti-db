@@ -1,3 +1,4 @@
+import { numberLocale, t } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, errorText } from "../api";
@@ -35,11 +36,11 @@ interface CellUndo {
 }
 
 export function ValueCell({ value }: { value: CellValue }) {
-  if (value === null) return <span className="cell-null">NULL</span>;
+  if (value === null) return <span className="cell-null">{t("NULL")}</span>;
   if (isBlob(value))
     return (
       <span className="cell-blob" title={value.preview}>
-        BLOB · {formatBytesShort(value.length)}
+        {t("BLOB ·")} {formatBytesShort(value.length)}
       </span>
     );
   if (typeof value === "number") return <span className="cell-num">{formatNumber(value)}</span>;
@@ -47,7 +48,7 @@ export function ValueCell({ value }: { value: CellValue }) {
     return <span className="cell-num">{value ? "true" : "false"}</span>;
   if (typeof value === "object")
     return <span className="cell-json">{JSON.stringify(value)}</span>;
-  return <span className="cell-text">{value === "" ? <em className="cell-empty">vacío</em> : value}</span>;
+  return <span className="cell-text">{value === "" ? <em className="cell-empty">{t("vacío")}</em> : value}</span>;
 }
 
 function formatBytesShort(n: number) {
@@ -166,7 +167,7 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
     try {
       await api.undoCellEdit(undoEdit.table, undoEdit.rowid, undoEdit.column, undoEdit.current, undoEdit.previous);
       setUndoEdit(null);
-      notify("Última edición de celda deshecha.", "success");
+      notify(t("Última edición de celda deshecha."), "success");
       await load();
       await onChanged();
     } catch (error) {
@@ -180,7 +181,7 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
     try {
       await api.insertRow(table.name, {});
       setUndoEdit(null);
-      notify("Fila añadida", "success");
+      notify(t("Fila añadida"), "success");
       await load();
       await onChanged();
       setPage(0);
@@ -195,7 +196,7 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
       const ids = [...selected].map((i) => result.rowIds![i]);
       const n = await api.deleteRows(table.name, ids);
       setUndoEdit(null);
-      notify(`${n} fila(s) eliminada(s)`, "success");
+      notify(t("Deleted {count} row(s)", { count: n }), "success");
       setSelected(new Set());
       await load();
       await onChanged();
@@ -207,14 +208,14 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
   const exportCsv = async () => {
     try {
       const path = await save({
-        title: "Exportar a CSV",
+        title: t("Exportar a CSV"),
         defaultPath: `${table.name}-${nowStamp()}.csv`,
         filters: [{ name: "CSV", extensions: ["csv"] }],
       });
       if (!path) return;
       const whereClause = appliedWhere.trim() ? appliedWhere.trim() : null;
       const n = await api.exportTableCsv(table.name, path, whereClause);
-      notify(`${n} fila(s) exportadas a CSV`, "success");
+      notify(t("Exported {count} row(s) to CSV", { count: n }), "success");
     } catch (e) {
       notify(errorText(e), "error");
     }
@@ -223,16 +224,16 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
   const importCsv = async () => {
     try {
       const path = await open({
-        title: `Importar CSV en «${table.name}»`,
+        title: t("Import CSV into “{table}”", { table: table.name }),
         multiple: false,
         directory: false,
-        filters: [{ name: "Archivos CSV", extensions: ["csv", "tsv", "txt"] }],
+        filters: [{ name: t("CSV files"), extensions: ["csv", "tsv", "txt"] }],
       });
       if (typeof path !== "string") return;
       setImporting(true);
       const count = await api.importCsv(table.name, path);
       setUndoEdit(null);
-      notify(`${count} registro(s) importados correctamente`, "success");
+      notify(t("Imported {count} record(s) successfully", { count }), "success");
       await load();
       await onChanged();
     } catch (e) {
@@ -265,13 +266,13 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
       <div className="toolbar">
         {!isView && (
           <>
-            <button className="btn btn-sm" onClick={addRow} title="Insertar una fila vacía">
+            <button className="btn btn-sm" onClick={addRow} title={t("Insertar una fila vacía")}>
               <IconPlus />
-              Fila
+              {t("Fila")}
             </button>
             {undoEdit?.table === table.name && (
-              <button className="btn btn-sm" onClick={() => void undoLastCellEdit()} disabled={undoing} title="Deshace solo la última edición de una celda; no revierte SQL, altas ni borrados">
-                {undoing ? "Deshaciendo…" : "Deshacer celda"}
+              <button className="btn btn-sm" onClick={() => void undoLastCellEdit()} disabled={undoing} title={t("Deshace solo la última edición de una celda; no revierte SQL, altas ni borrados")}>
+                {undoing ? t("Undoing…") : t("Undo cell edit")}
               </button>
             )}
             <button
@@ -280,16 +281,16 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
               onClick={() => setConfirmDelete(true)}
             >
               <IconTrash />
-              Eliminar{selected.size ? ` (${selected.size})` : ""}
+              {t("Eliminar")}{selected.size ? ` (${selected.size})` : ""}
             </button>
             <div className="toolbar-sep" />
           </>
         )}
-        <div className="where-box" title="Cláusula WHERE opcional, p. ej. nombre LIKE 'A%'">
-          <span className="where-label">WHERE</span>
+        <div className="where-box" title={t("Cláusula WHERE opcional, p. ej. nombre LIKE 'A%'")}>
+          <span className="where-label">{t("WHERE")}</span>
           <input
             className="input where-input"
-            placeholder="filtro SQL, p. ej. nota &gt;= 5"
+            placeholder={t("filtro SQL, p. ej. nota &gt;= 5")}
             value={where}
             onChange={(e) => setWhere(e.target.value)}
           />
@@ -300,28 +301,28 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
               className="btn btn-sm"
               onClick={() => selectedRowIndex !== null && setAttachmentIndex(selectedRowIndex)}
               disabled={selectedRowIndex === null || typeof selectedRowId !== "number"}
-              title="Selecciona una sola fila para gestionar adjuntos BLOB y rutas a ficheros"
+              title={t("Selecciona una sola fila para gestionar adjuntos BLOB y rutas a ficheros")}
             >
-              Adjuntos
+              {t("Adjuntos")}
             </button>
           )}
           {!isView && (
-            <button className="btn btn-sm" onClick={importCsv} disabled={importing} title="Importar un CSV con encabezados de columna">
+            <button className="btn btn-sm" onClick={importCsv} disabled={importing} title={t("Importar un CSV con encabezados de columna")}>
               {importing ? <IconSpinner /> : <IconPlus />}
-              {importing ? "Importando…" : "Importar CSV"}
+              {importing ? t("Importing…") : t("Import CSV")}
             </button>
           )}
-          <button className="btn btn-sm" onClick={exportCsv} title="Exportar filas a CSV">
+          <button className="btn btn-sm" onClick={exportCsv} title={t("Exportar filas a CSV")}>
             <IconExport />
-            CSV
+            {t("CSV")}
           </button>
           {!isView && (
-            <button className="btn btn-sm" onClick={onStructure} title="Ver y modificar la estructura">
+            <button className="btn btn-sm" onClick={onStructure} title={t("Ver y modificar la estructura")}>
               <IconEdit />
-              Estructura
+              {t("Estructura")}
             </button>
           )}
-          <button className="icon-btn" onClick={load} title="Recargar">
+          <button className="icon-btn" onClick={load} title={t("Recargar")}>
             {loading ? <IconSpinner /> : <IconRefresh />}
           </button>
         </div>
@@ -405,7 +406,7 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
                   colSpan={Math.max(1, result.columns.length + (canEdit ? 1 : 0))}
                   className="grid-empty"
                 >
-                  {appliedWhere ? "Ningún registro coincide con el filtro." : "Tabla sin registros."}
+                  {appliedWhere ? t("No records match the filter.") : t("Table has no records.")}
                 </td>
               </tr>
             )}
@@ -417,12 +418,12 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
         <span className="pager-info">
           {result ? (
             <>
-              {start.toLocaleString("es-ES")}–{end.toLocaleString("es-ES")} de{" "}
-              {total >= 0 ? total.toLocaleString("es-ES") : "?"}
-              {result.truncated && " (límite de filas alcanzado)"}
+              {start.toLocaleString(numberLocale())}–{end.toLocaleString(numberLocale())} {t("de")} {" "}
+              {total >= 0 ? total.toLocaleString(numberLocale()) : "?"}
+              {result.truncated && t(" (row limit reached)")}
             </>
           ) : (
-            "Cargando…"
+            t("Cargando…")
           )}
         </span>
         <div className="pager-controls">
@@ -436,7 +437,7 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
           >
             {PAGE_SIZES.map((s) => (
               <option key={s} value={s}>
-                {s} / página
+                {s} {t("/ página")}
               </option>
             ))}
           </select>
@@ -458,9 +459,9 @@ export function DataView({ table, onChanged, onStructure }: DataViewProps) {
 
       {confirmDelete && (
         <ConfirmDialog
-          title="Eliminar registros"
-          message={`¿Eliminar ${selected.size} fila(s) de «${table.name}»? Esta acción no se puede deshacer.`}
-          confirmLabel="Eliminar"
+          title={t("Eliminar registros")}
+          message={t("Delete {count} row(s) from “{table}”? This cannot be undone.", { count: selected.size, table: table.name })}
+          confirmLabel={t("Eliminar")}
           danger
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => {
@@ -521,14 +522,14 @@ function CellEditor({ initial, wasNull, onCommit, onCancel }: CellEditorProps) {
         />
         <button
           className="cell-null-btn"
-          title="Asignar NULL"
+          title={t("Asignar NULL")}
           onMouseDown={(e) => {
             e.preventDefault();
             done.current = true;
             onCommit(null);
           }}
         >
-          NULL
+          {t("NULL")}
         </button>
       </div>
     </td>
